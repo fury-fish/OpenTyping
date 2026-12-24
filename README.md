@@ -64,26 +64,6 @@ Bộ gõ tiếng Việt mới cho macOS, sử dụng kỹ thuật `Backspace`. L
 **Cài đặt thủ công:**  
 Tải bản OpenTyping mới nhất từ [đây](https://github.com/fury-fish/OpenTyping/releases/latest), mở file `dmg` ra rồi kéo thả `OpenTyping.app` vào thư mục `Application`.
 
-**Cài bằng Homebrew:** (by nhymxu)  
-Nếu chưa cài Homebrew, mở terminal, nhập:
-```
-$ /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-```
-
-Kiểm tra phiên bản OpenTyping:
-```
-$ brew info --cask opentyping
-```
-Gõ lệnh sau để homebrew tự cài OpenTyping cho bạn:
-```
-$ brew install --cask opentyping
-```
-
-Để update phiên bản mới nhất của OpenTyping
-```
-$ brew upgrade --cask opentyping
-```
-
 ## Note - Lưu ý:
 OpenTyping cần cấp quyền, vào *System Preferences -> Security & Privacy -> Accessibility*, kích hoạt `OpenTyping.app`. **Không tắt nó khi đang dùng OpenTyping**.
 ![Guide](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-guide.png "Accessibility").
