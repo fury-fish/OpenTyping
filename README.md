@@ -96,6 +96,7 @@ OpenTyping cần cấp quyền, vào *System Preferences -> Security & Privacy -
 ## Liên kết
 - [OpenTyping cho Windows, xem chi tiết tại đây](https://github.com/fury-fish/OpenTyping/tree/master/Sources/OpenTyping/win32)
 - [OpenTyping cho Linux (đang phát triển)](https://github.com/fury-fish/OpenTyping/tree/master/Sources/OpenTyping/linux)
+- Dữ liệu tần suất từ Anh/Việt: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, giấy phép CC-BY-SA 4.0.
 ## Một điều nhỏ nhoi
 Đừng quên ủng hộ tác giả bằng cách mua ly cafe cho tác giả tỉnh ngủ nhé:  
 [Buy me a coffee ^^](https://tuyenvm.github.io/donate.html)  
