@@ -40,6 +40,7 @@ int vQuickEndConsonant = 0;
 int vOtherLanguage = 1;
 int vRememberCode = 1;
 int vTempOffOpenTyping = 0;
+int vAutoDetectLanguage = 0;
 
 int vUseGrayIcon = 0;
 int vShowOnStartUp = 0;
@@ -196,6 +197,7 @@ void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vRememberCode, 1);
 	APP_SET_DATA(vOtherLanguage, 1);
 	APP_SET_DATA(vTempOffOpenTyping, 0);
+	APP_SET_DATA(vAutoDetectLanguage, 0);
 	APP_SET_DATA(vFixChromiumBrowser, 0);
 
 	if (mainDialog) {

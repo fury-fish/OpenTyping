@@ -13,6 +13,8 @@ redistribute your new version, it MUST be open source.
 -----------------------------------------------------------*/
 #include "stdafx.h"
 #include "AppDelegate.h"
+#include "../../../engine/LanguageDetector.h"
+#include <cctype>
 
 #pragma comment(lib, "imm32")
 #define IMC_GETOPENSTATUS 0x0005
@@ -26,6 +28,7 @@ redistribute your new version, it MUST be open source.
 #define MASK_SCROLL				0x40
 
 #define OTHER_CONTROL_KEY (_flag & MASK_ALT) || (_flag & MASK_CONTROL)
+#define MODIFIER_KEYS (MASK_SHIFT | MASK_CONTROL | MASK_ALT | MASK_WIN)
 #define DYNA_DATA(macro, pos) (macro ? pData->macroData[pos] : pData->charData[pos])
 #define EMPTY_HOTKEY 0xFE0000FE
 
@@ -109,6 +112,7 @@ void OpenTypingInit() {
 	APP_GET_DATA(vRememberCode, 1);
 	APP_GET_DATA(vOtherLanguage, 1);
 	APP_GET_DATA(vTempOffOpenTyping, 0);
+	APP_GET_DATA(vAutoDetectLanguage, 0);
 	APP_GET_DATA(vFixChromiumBrowser, 0);
 
 	//init convert tool
@@ -162,6 +166,11 @@ void OpenTypingInit() {
 	BYTE* data = OpenTypingHelper::getRegBinary(_T("smartSwitchKey"), smartSwitchKeySize);
 	initSmartSwitchKey((Byte*)data, (int)smartSwitchKeySize);
 
+	//words the user has corrected by tapping right Ctrl
+	DWORD overridesSize = 0;
+	BYTE* overrides = OpenTypingHelper::getRegBinary(_T("autoLanguageOverrides"), overridesSize);
+	ldLoadOverrides((Byte*)overrides, overrides ? (int)overridesSize : 0);
+
 	//init hook
 	HINSTANCE hInstance = GetModuleHandle(NULL);
 	hKeyboardHook = SetWindowsHookEx(WH_KEYBOARD_LL, keyboardHookProcess, hInstance, 0);
@@ -172,6 +181,20 @@ void OpenTypingInit() {
 void saveSmartSwitchKeyData() {
 	getSmartSwitchKeySaveData(savedSmartSwitchKeyData);
 	OpenTypingHelper::setRegBinary(_T("smartSwitchKey"), savedSmartSwitchKeyData.data(), (int)savedSmartSwitchKeyData.size());
+}
+
+static void saveLanguageOverrides() {
+	vector<Byte> overrides;
+	ldSaveOverrides(overrides);
+	OpenTypingHelper::setRegBinary(_T("autoLanguageOverrides"), overrides.data(), (int)overrides.size());
+}
+
+//the caret or the keyboard language has changed: forget the current word
+static void requestNewSession() {
+	vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0);
+	if (IS_DOUBLE_CODE(vCodeTable)) { //VNI
+		_syncKey.clear();
+	}
 }
 
 static void InsertKeyLength(const Uint8& len) {
@@ -298,11 +321,20 @@ static void SendEmptyCharacter() {
 	SendInput(2, keyEvent, sizeof(INPUT));
 }
 
+//caps lock only affects letters: "." must not become ">"
+static Uint32 typedKey() {
+	const bool isShift = (_flag & MASK_SHIFT) != 0;
+	const bool isLetter = isalpha(keyCodeToCharacter(_keycode)) != 0;
+	const bool isCaps = isLetter && (_flag & MASK_CAPITAL) ? !isShift : isShift;
+	return _keycode | (isCaps ? CAPS_MASK : 0);
+}
+
 static void SendNewCharString(const bool& dataFromMacro = false) {
 	_j = 0;
 	_newCharSize = dataFromMacro ? (Uint16)pData->macroData.size() : pData->newCharCount;
-	if (_newCharString.size() < _newCharSize) {
-		_newCharString.resize(_newCharSize);
+	const size_t maxCharSize = _newCharSize * 2 + 2; //2 codes for a character, the restored key, and the end of string
+	if (_newCharString.size() < maxCharSize) {
+		_newCharString.resize(maxCharSize);
 	}
 	_willSendControlKey = false;
 	
@@ -359,7 +391,7 @@ static void SendNewCharString(const bool& dataFromMacro = false) {
 	if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //if is restore
 		if (keyCodeToCharacter(_keycode) != 0) {
 			_newCharSize++;
-			_newCharString[_j++] = keyCodeToCharacter(_keycode | ((_flag & MASK_SHIFT) || (_flag & MASK_CAPITAL) ? CAPS_MASK : 0));
+			_newCharString[_j++] = keyCodeToCharacter(typedKey());
 		} else {
 			_willSendControlKey = true;
 		}
@@ -410,7 +442,7 @@ void switchLanguage() {
 		setAppInputMethodStatus(OpenTypingHelper::getFrontMostAppExecuteName(), vLanguage | (vCodeTable << 1));
 		saveSmartSwitchKeyData();
 	}
-	startNewSession();
+	requestNewSession();
 }
 
 static void SendPureCharacter(const Uint16& ch) {
@@ -452,6 +484,45 @@ static void handleMacro() {
 		}
 	}
 	SendKeyCode(_keycode | (_flag & MASK_SHIFT ? CAPS_MASK : 0));
+}
+
+static void SendHookResult() {
+	//fix autocomplete
+	if (vFixRecommendBrowser && pData->extCode != 4) {
+		if (vFixChromiumBrowser && 
+			std::find(_chromiumBrowser.begin(), _chromiumBrowser.end(), OpenTypingHelper::getLastAppExecuteName()) != _chromiumBrowser.end()) {
+			SendCombineKey(KEY_LEFT_SHIFT, KEY_LEFT, 0, KEYEVENTF_EXTENDEDKEY);
+			if (pData->backspaceCount == 1)
+				pData->backspaceCount--;
+		} else {
+			SendEmptyCharacter();
+			pData->backspaceCount++;
+		}
+	}
+	
+	//send backspace
+	if (pData->backspaceCount > 0 && pData->backspaceCount < MAX_BUFF) {
+		for (_i = 0; _i < pData->backspaceCount; _i++) {
+			SendBackspace();
+		}
+	}
+
+	//send new character
+	if (!vSendKeyStepByStep) {
+		SendNewCharString();
+	} else {
+		if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
+			for (int i = pData->newCharCount - 1; i >= 0; i--) {
+				SendKeyCode(pData->charData[i]);
+			}
+		}
+		if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
+			SendKeyCode(typedKey());
+		}
+		if (pData->code == vRestoreAndStartNewSession) {
+			startNewSession();
+		}
+	}
 }
 
 static bool SetModifierMask(const Uint16& vkCode) {
@@ -501,6 +572,8 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	HWND hIME = ImmGetDefaultIMEWnd(hWnd);
 	LRESULT isImeON = SendMessage(hIME, WM_IME_CONTROL, IMC_GETOPENSTATUS, 0);
 	if (isImeON) {
+		if (wParam == WM_KEYDOWN)
+			requestNewSession(); //the engine doesn't see this key
 		return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 	}
 	
@@ -545,6 +618,16 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			}
 			if (checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)) {
 				AppDelegate::getInstance()->onQuickConvert();
+				_hasJustUsedHotKey = true;
+			}
+			//tap right Ctrl: flip the last word between English and Vietnamese
+			if (vLanguage == 1 && !_hasJustUsedHotKey && keyboardData->vkCode == VK_RCONTROL &&
+				(_lastFlag & MODIFIER_KEYS) == MASK_CONTROL && vFlipLastWord()) {
+				//Windows still sees Ctrl down here, and Ctrl + Backspace would delete a whole word
+				prepareKeyEvent(keyEvent[0], VK_RCONTROL, false, KEYEVENTF_EXTENDEDKEY);
+				SendInput(1, keyEvent, sizeof(INPUT));
+				SendHookResult();
+				saveLanguageOverrides();
 				_hasJustUsedHotKey = true;
 			}
 			//check temporarily turn off spell checking
@@ -603,42 +686,7 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			}
 			return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 		} else if (pData->code == vWillProcess || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //handle result signal
-			//fix autocomplete
-			if (vFixRecommendBrowser && pData->extCode != 4) {
-				if (vFixChromiumBrowser && 
-					std::find(_chromiumBrowser.begin(), _chromiumBrowser.end(), OpenTypingHelper::getLastAppExecuteName()) != _chromiumBrowser.end()) {
-					SendCombineKey(KEY_LEFT_SHIFT, KEY_LEFT, 0, KEYEVENTF_EXTENDEDKEY);
-					if (pData->backspaceCount == 1)
-						pData->backspaceCount--;
-				} else {
-					SendEmptyCharacter();
-					pData->backspaceCount++;
-				}
-			}
-			
-			//send backspace
-			if (pData->backspaceCount > 0 && pData->backspaceCount < MAX_BUFF) {
-				for (_i = 0; _i < pData->backspaceCount; _i++) {
-					SendBackspace();
-				}
-			}
-
-			//send new character
-			if (!vSendKeyStepByStep) {
-				SendNewCharString();
-			} else {
-				if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
-					for (int i = pData->newCharCount - 1; i >= 0; i--) {
-						SendKeyCode(pData->charData[i]);
-					}
-				}
-				if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
-					SendKeyCode(_keycode | ((_flag & MASK_CAPITAL) || (_flag & MASK_SHIFT) ? CAPS_MASK : 0));
-				}
-				if (pData->code == vRestoreAndStartNewSession) {
-					startNewSession();
-				}
-			}
+			SendHookResult();
 		} else if (pData->code == vReplaceMaro) { //MACRO
 			handleMacro();
 		}
@@ -661,17 +709,14 @@ LRESULT CALLBACK mouseHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	case WM_MBUTTONUP:
 	case WM_XBUTTONUP:
 	case WM_NCXBUTTONUP:
-		//send event signal to Engine
-		vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0);
-		if (IS_DOUBLE_CODE(vCodeTable)) { //VNI
-			_syncKey.clear();
-		}
+		requestNewSession();
 		break;
 	}
 	return CallNextHookEx(hMouseHook, nCode, wParam, lParam);
 }
 
 VOID CALLBACK winEventProcCallback(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND hwnd, LONG idObject, LONG idChild, DWORD dwEventThread, DWORD dwmsEventTime) {
+	requestNewSession();
 	//smart switch key
 	if (vUseSmartSwitchKey || vRememberCode) {
 		string& exe = OpenTypingHelper::getFrontMostAppExecuteName();

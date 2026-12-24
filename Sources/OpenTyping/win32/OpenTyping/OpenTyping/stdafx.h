@@ -85,4 +85,5 @@ extern int vCheckNewVersion;
 extern int vRememberCode;
 extern int vOtherLanguage;
 extern int vTempOffOpenTyping;
+extern int vAutoDetectLanguage;
 extern int vFixChromiumBrowser;

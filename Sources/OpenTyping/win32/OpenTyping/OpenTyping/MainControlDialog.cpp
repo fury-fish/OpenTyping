@@ -147,6 +147,9 @@ void MainControlDialog::initDialog() {
     checkTempOffOpenTyping = GetDlgItem(hTabPage1, IDC_CHECK_TEMP_OFF_OPEN_KEY);
     createToolTip(checkTempOffOpenTyping, IDS_STRING_TEMP_OFF_OPENTYPING);
 
+    checkAutoDetectLanguage = GetDlgItem(hTabPage1, IDC_CHECK_AUTO_DETECT_LANGUAGE);
+    createToolTip(checkAutoDetectLanguage, IDS_STRING_AUTO_DETECT_LANGUAGE);
+
     /*------------end tab 1----------------*/
 
     checkQuickStartConsonant = GetDlgItem(hTabPage2, IDC_CHECK_QUICK_START_CONSONANT);
@@ -351,6 +354,7 @@ void MainControlDialog::fillData() {
     SendMessage(checkRememberTableCode, BM_SETCHECK, vRememberCode ? 1 : 0, 0);
     SendMessage(checkAllowOtherLanguages, BM_SETCHECK, vOtherLanguage ? 1 : 0, 0);
     SendMessage(checkTempOffOpenTyping, BM_SETCHECK, vTempOffOpenTyping ? 1 : 0, 0);
+    SendMessage(checkAutoDetectLanguage, BM_SETCHECK, vAutoDetectLanguage ? 1 : 0, 0);
 
     SendMessage(checkSmartSwitchKey, BM_SETCHECK, vUseSmartSwitchKey ? 1 : 0, 0);
     SendMessage(checkCapsFirstChar, BM_SETCHECK, vUpperCaseFirstChar ? 1 : 0, 0);
@@ -556,6 +560,10 @@ void MainControlDialog::onCheckboxClicked(const HWND& hWnd) {
     else if (hWnd == checkTempOffOpenTyping) {
         val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
         APP_SET_DATA(vTempOffOpenTyping, val ? 1 : 0);
+    }
+    else if (hWnd == checkAutoDetectLanguage) {
+        val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
+        APP_SET_DATA(vAutoDetectLanguage, val ? 1 : 0);
     }
     else if (hWnd == checkFixChromium) {
         val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);

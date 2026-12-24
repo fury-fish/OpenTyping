@@ -206,9 +206,11 @@ BEGIN
     CONTROL         "Tự ghi nhớ bảng mã theo ứng dụng",IDC_CHECK_SMART_SWITCH_CODE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,88,130,10
     CONTROL         "Cho phép gõ trong các ngôn ngữ khác",IDC_CHECK_OTHER_LANGUAGES,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,106,204,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,106,140,10
     CONTROL         "Tạm tắt OpenTyping bằng phím Alt",IDC_CHECK_TEMP_OFF_OPEN_KEY,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,88,123,10
+    CONTROL         "Tự nhận diện tiếng Anh/Việt",IDC_CHECK_AUTO_DETECT_LANGUAGE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,106,123,10
 END
 
 IDD_DIALOG_TAB_MACRO DIALOGEX 0, 0, 299, 177
@@ -492,6 +494,8 @@ STRINGTABLE
 BEGIN
     IDS_STRING_OTHER_LANGUAGES 
                             "Cho phép gõ tiếng Việt với các ngôn ngữ ngoài tiếng Anh"
+    IDS_STRING_AUTO_DETECT_LANGUAGE 
+                            "Giữ nguyên từ tiếng Anh khi đang gõ tiếng Việt kiểu Telex. Chạm phím Ctrl phải để đổi lại từ vừa gõ."
 END
 
 STRINGTABLE

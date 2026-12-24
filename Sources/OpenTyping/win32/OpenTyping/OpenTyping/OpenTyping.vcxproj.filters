@@ -45,6 +45,12 @@
     <ClInclude Include="..\..\..\engine\SmartSwitchKey.h">
       <Filter>engine</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\engine\LanguageData.h">
+      <Filter>engine</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\engine\LanguageDetector.h">
+      <Filter>engine</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\engine\Vietnamese.h">
       <Filter>engine</Filter>
     </ClInclude>
@@ -102,6 +108,12 @@
       <Filter>engine</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\engine\SmartSwitchKey.cpp">
+      <Filter>engine</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\engine\LanguageData.cpp">
+      <Filter>engine</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\engine\LanguageDetector.cpp">
       <Filter>engine</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\engine\Vietnamese.cpp">
