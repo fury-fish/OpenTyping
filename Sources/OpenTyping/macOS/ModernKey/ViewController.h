@@ -59,6 +59,7 @@
 @property (weak) IBOutlet NSButtonCell *OtherLanguage;
 
 @property (weak) IBOutlet NSButton *TempOffOpenTyping;
+@property (weak) IBOutlet NSButton *AutoDetectLanguage;
 @property (weak) IBOutlet NSButton *AutoCapsMacro;
 @property (weak) IBOutlet NSButton *ShowIconOnDock;
 @property (weak) IBOutlet NSButton *CheckNewVersionOnStartup;

@@ -49,6 +49,7 @@ int vQuickEndConsonant = 0;
 int vRememberCode = 1; //new on version 2.0
 int vOtherLanguage = 1; //new on version 2.0
 int vTempOffOpenTyping = 0; //new on version 2.0
+int vAutoDetectLanguage = 0;
 
 int vShowIconOnDock = 0; //new on version 2.0
 
@@ -308,6 +309,7 @@ extern bool convertToolDontAlertWhenCompleted;
     vRememberCode = 1;[[NSUserDefaults standardUserDefaults] setInteger:vRememberCode forKey:@"vRememberCode"];
     vOtherLanguage = 1;[[NSUserDefaults standardUserDefaults] setInteger:vOtherLanguage forKey:@"vOtherLanguage"];
     vTempOffOpenTyping = 0;[[NSUserDefaults standardUserDefaults] setInteger:vTempOffOpenTyping forKey:@"vTempOffOpenTyping"];
+    vAutoDetectLanguage = 0;[[NSUserDefaults standardUserDefaults] setInteger:vAutoDetectLanguage forKey:@"vAutoDetectLanguage"];
     vShowIconOnDock = 0;[[NSUserDefaults standardUserDefaults] setInteger:vShowIconOnDock forKey:@"vShowIconOnDock"];
     vFixChromiumBrowser = 0;[[NSUserDefaults standardUserDefaults] setInteger:vFixChromiumBrowser forKey:@"vFixChromiumBrowser"];
     vPerformLayoutCompat = 0;[[NSUserDefaults standardUserDefaults] setInteger:vPerformLayoutCompat forKey:@"vPerformLayoutCompat"];
@@ -550,6 +552,8 @@ extern bool convertToolDontAlertWhenCompleted;
 }
 
 -(void)activeAppChanged: (NSNotification*)note {
+    if ([OpenTypingManager isInited])
+        RequestNewSession();
     if (vUseSmartSwitchKey && [OpenTypingManager isInited]) {
         OnActiveAppChanged();
     }

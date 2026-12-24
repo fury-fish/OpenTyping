@@ -9,6 +9,7 @@
 #import <Carbon/Carbon.h>
 #import <Foundation/Foundation.h>
 #import "Engine.h"
+#import "LanguageDetector.h"
 #import "AppDelegate.h"
 #import "ViewController.h"
 #import "OpenTypingManager.h"
@@ -110,6 +111,7 @@ extern "C" {
         LOAD_DATA(vRememberCode, vRememberCode);
         LOAD_DATA(vOtherLanguage, vOtherLanguage);
         LOAD_DATA(vTempOffOpenTyping, vTempOffOpenTyping);
+        LOAD_DATA(vAutoDetectLanguage, vAutoDetectLanguage);
         
         LOAD_DATA(vFixChromiumBrowser, vFixChromiumBrowser);
         
@@ -129,6 +131,10 @@ extern "C" {
         //init and load smart switch key data
         data = [prefs objectForKey:@"smartSwitchKey"];
         initSmartSwitchKey((Byte*)data.bytes, (int)data.length);
+        
+        //words the user has corrected by tapping Option
+        data = [prefs dataForKey:@"autoLanguageOverrides"];
+        ldLoadOverrides((const Byte*)data.bytes, (int)data.length);
         
         //init convert tool
         convertToolDontAlertWhenCompleted = ![prefs boolForKey:@"convertToolDontAlertWhenCompleted"];

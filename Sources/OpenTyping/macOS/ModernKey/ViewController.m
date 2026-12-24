@@ -35,6 +35,7 @@ extern int vQuickEndConsonant;
 extern int vRememberCode;
 extern int vOtherLanguage;
 extern int vTempOffOpenTyping;
+extern int vAutoDetectLanguage;
 extern int vShowIconOnDock;
 extern int vAutoCapsMacro;
 extern int vFixChromiumBrowser;
@@ -346,6 +347,11 @@ extern int vPerformLayoutCompat;
     vTempOffOpenTyping = (int)val;
 }
 
+- (IBAction)onAutoDetectLanguage:(id)sender {
+    NSInteger val = [self setCustomValue:sender keyToSet:@"vAutoDetectLanguage"];
+    vAutoDetectLanguage = (int)val;
+}
+
 - (IBAction)onRememberTableCode:(id)sender {
     NSInteger val = [self setCustomValue:sender keyToSet:@"vRememberCode"];
     vRememberCode = (int)val;
@@ -467,6 +473,9 @@ extern int vPerformLayoutCompat;
     
     value = [[NSUserDefaults standardUserDefaults] integerForKey:@"vTempOffOpenTyping"];
     self.TempOffOpenTyping.state = value ? NSControlStateValueOn : NSControlStateValueOff;
+    
+    value = [[NSUserDefaults standardUserDefaults] integerForKey:@"vAutoDetectLanguage"];
+    self.AutoDetectLanguage.state = value ? NSControlStateValueOn : NSControlStateValueOff;
     
     value = [[NSUserDefaults standardUserDefaults] integerForKey:@"vAutoCapsMacro"];
     self.AutoCapsMacro.state = value ? NSControlStateValueOn : NSControlStateValueOff;

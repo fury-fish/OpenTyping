@@ -40,6 +40,8 @@
 		23CA6D1722F0439100804D6E /* MyTextField.m in Sources */ = {isa = PBXBuildFile; fileRef = 23CA6D1622F0439100804D6E /* MyTextField.m */; };
 		23E2E49D2314FD3A006CCC3E /* Macro.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E4952314FD3A006CCC3E /* Macro.cpp */; };
 		23E2E49E2314FD3A006CCC3E /* SmartSwitchKey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E4982314FD3A006CCC3E /* SmartSwitchKey.cpp */; };
+		A1D000010000000000000002 /* LanguageData.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A1D000010000000000000001 /* LanguageData.cpp */; };
+		A1D000030000000000000002 /* LanguageDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A1D000030000000000000001 /* LanguageDetector.cpp */; };
 		23E2E49F2314FD3A006CCC3E /* Engine.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E49A2314FD3A006CCC3E /* Engine.cpp */; };
 		23E2E4A02314FD3A006CCC3E /* Vietnamese.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */; };
 		23F512852336386200397988 /* MJAccessibilityUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 23F512832336386200397988 /* MJAccessibilityUtils.m */; };
@@ -132,6 +134,10 @@
 		23E2E49A2314FD3A006CCC3E /* Engine.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Engine.cpp; sourceTree = "<group>"; };
 		23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Vietnamese.cpp; sourceTree = "<group>"; };
 		23E2E49C2314FD3A006CCC3E /* SmartSwitchKey.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SmartSwitchKey.h; sourceTree = "<group>"; };
+		A1D000010000000000000001 /* LanguageData.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LanguageData.cpp; sourceTree = "<group>"; };
+		A1D000020000000000000001 /* LanguageData.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LanguageData.h; sourceTree = "<group>"; };
+		A1D000030000000000000001 /* LanguageDetector.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = LanguageDetector.cpp; sourceTree = "<group>"; };
+		A1D000040000000000000001 /* LanguageDetector.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LanguageDetector.h; sourceTree = "<group>"; };
 		23F512832336386200397988 /* MJAccessibilityUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MJAccessibilityUtils.m; sourceTree = "<group>"; };
 		23F512842336386200397988 /* MJAccessibilityUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MJAccessibilityUtils.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -305,6 +311,10 @@
 				23E2E4952314FD3A006CCC3E /* Macro.cpp */,
 				23E2E4982314FD3A006CCC3E /* SmartSwitchKey.cpp */,
 				23E2E49C2314FD3A006CCC3E /* SmartSwitchKey.h */,
+				A1D000010000000000000001 /* LanguageData.cpp */,
+				A1D000020000000000000001 /* LanguageData.h */,
+				A1D000030000000000000001 /* LanguageDetector.cpp */,
+				A1D000040000000000000001 /* LanguageDetector.h */,
 				23E2E4992314FD3A006CCC3E /* Vietnamese.h */,
 				23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */,
 				23E2E4942314FD3A006CCC3E /* Engine.h */,
@@ -407,6 +417,8 @@
 				23E2E49F2314FD3A006CCC3E /* Engine.cpp in Sources */,
 				232EDA5C21F1B33E0085D362 /* ViewController.m in Sources */,
 				23E2E49E2314FD3A006CCC3E /* SmartSwitchKey.cpp in Sources */,
+				A1D000010000000000000002 /* LanguageData.cpp in Sources */,
+				A1D000030000000000000002 /* LanguageDetector.cpp in Sources */,
 				23F512852336386200397988 /* MJAccessibilityUtils.m in Sources */,
 				2389467D21FDDB920030A13B /* OpenTypingManager.m in Sources */,
 				23E2E4A02314FD3A006CCC3E /* Vietnamese.cpp in Sources */,
