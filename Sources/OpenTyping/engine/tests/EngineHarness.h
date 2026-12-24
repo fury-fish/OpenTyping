@@ -37,7 +37,16 @@ static void showOnScreen(const Uint32& data) {
     screen += (data & (CHAR_CODE_MASK | PURE_CHARACTER_MASK)) ? (wchar_t)(data & 0xFFFF) : (wchar_t)keyCodeToCharacter(data);
 }
 
+static void applyHookResult() {
+    eraseFromScreen(hook->backspaceCount);
+    for (int n = hook->newCharCount - 1; n >= 0; n--) showOnScreen(hook->charData[n]);
+}
+
 static void pressKey(char c) {
+    if (c == '~') {
+        if (vFlipLastWord()) applyHookResult();
+        return;
+    }
     static std::map<char, Uint32> keys;
     if (keys.empty()) {
         for (Uint32 code = 0; code < 128; code++) {
@@ -54,20 +63,20 @@ static void pressKey(char c) {
         else screen += (wchar_t)c;
         return;
     }
-    eraseFromScreen(hook->backspaceCount);
     if (hook->code == vReplaceMaro) {
+        eraseFromScreen(hook->backspaceCount);
         for (const Uint32& data : hook->macroData) showOnScreen(data);
         screen += (wchar_t)c;
         return;
     }
-    for (int n = hook->newCharCount - 1; n >= 0; n--) showOnScreen(hook->charData[n]);
+    applyHookResult();
     if (hook->code == vRestore || hook->code == vRestoreAndStartNewSession) screen += (wchar_t)c;
     if (hook->code == vRestoreAndStartNewSession) startNewSession();
 }
 
 static void clickMouse() { vKeyHandleEvent(vKeyEvent::Mouse, vKeyEventState::MouseDown, 0); }
 
-// '<' is Backspace, upper case letters are typed with Shift
+// '<' is Backspace, '~' flips the last word, upper case letters are typed with Shift
 static std::string typeKeys(const std::string& keys) {
     clickMouse();
     screen.clear();

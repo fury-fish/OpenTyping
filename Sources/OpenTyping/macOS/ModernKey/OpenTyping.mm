@@ -19,6 +19,7 @@
                             (_flag & kCGEventFlagMaskAlternate) || (_flag & kCGEventFlagMaskSecondaryFn) || \
                             (_flag & kCGEventFlagMaskNumericPad) || (_flag & kCGEventFlagMaskHelp)
 
+#define MODIFIER_KEYS (kCGEventFlagMaskCommand | kCGEventFlagMaskControl | kCGEventFlagMaskAlternate | kCGEventFlagMaskShift | kCGEventFlagMaskSecondaryFn)
 #define DYNA_DATA(macro, pos) (macro ? pData->macroData[pos] : pData->charData[pos])
 #define MAX_UNICODE_STRING  20
 #define EMPTY_HOTKEY 0xFE0000FE
@@ -427,6 +428,13 @@ extern "C" {
         CFRelease(eventVkeyUp);
     }
     
+    //caps lock only affects letters: "." must not become ">"
+    Uint32 typedKey() {
+        const bool isLetter = isalpha(keyCodeToCharacter(_keycode));
+        const bool isCaps = (_flag & kCGEventFlagMaskShift) || (isLetter && (_flag & kCGEventFlagMaskAlphaShift));
+        return _keycode | (isCaps ? CAPS_MASK : 0);
+    }
+    
     void SendNewCharString(const bool& dataFromMacro=false, const Uint16& offset=0) {
         _j = 0;
         _newCharSize = dataFromMacro ? pData->macroData.size() : pData->newCharCount;
@@ -491,7 +499,7 @@ extern "C" {
         if (!_willContinuteSending && (pData->code == vRestore || pData->code == vRestoreAndStartNewSession)) { //if is restore
             if (keyCodeToCharacter(_keycode) != 0) {
                 _newCharSize++;
-                _newCharString[_j++] = keyCodeToCharacter(_keycode | ((_flag & kCGEventFlagMaskAlphaShift) || (_flag & kCGEventFlagMaskShift) ? CAPS_MASK : 0));
+                _newCharString[_j++] = keyCodeToCharacter(typedKey());
             } else {
                 _willSendControlKey = true;
             }
@@ -545,7 +553,7 @@ extern "C" {
         if (HAS_BEEP(vSwitchKeyStatus))
             NSBeep();
         [appDelegate onImputMethodChanged:YES];
-        startNewSession();
+        RequestNewSession();
     }
     
     void handleMacro() {
@@ -574,6 +582,61 @@ extern "C" {
             }
         }
         SendKeyCode(_keycode | (_flag & kCGEventFlagMaskShift ? CAPS_MASK : 0));
+    }
+
+    void SendHookResult() {
+        //fix autocomplete
+        if (shouldUseRecommendWorkaround(FRONT_APP) && pData->extCode != 4) {
+            if (vFixChromiumBrowser && [_unicodeCompoundApp containsObject:FRONT_APP]) {
+                if (pData->backspaceCount > 0) {
+                    SendShiftAndLeftArrow();
+                    if (pData->backspaceCount == 1)
+                        pData->backspaceCount--;
+                }
+            } else {
+                SendEmptyCharacter();
+                pData->backspaceCount++;
+            
+            }
+        }
+
+        if (shouldUseSelectionReplacement(FRONT_APP) && pData->backspaceCount > 0) {
+            for (_i = 0; _i < pData->backspaceCount; _i++) {
+                SendShiftAndLeftArrow();
+            }
+            pData->backspaceCount = 0;
+        }
+        
+        //send backspace
+        if (pData->backspaceCount > 0 && pData->backspaceCount < MAX_BUFF) {
+            for (_i = 0; _i < pData->backspaceCount; _i++) {
+                SendBackspace();
+            }
+        }
+        
+        //send new character
+        if (!vSendKeyStepByStep) {
+            SendNewCharString();
+        } else {
+            if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
+                for (int i = pData->newCharCount - 1; i >= 0; i--) {
+                    SendKeyCode(pData->charData[i]);
+                }
+            }
+            if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
+                SendKeyCode(typedKey());
+            }
+            if (pData->code == vRestoreAndStartNewSession) {
+                startNewSession();
+            }
+        }
+    }
+    
+    void saveLanguageOverrides() {
+        vector<Byte> overrides;
+        ldSaveOverrides(overrides);
+        [[NSUserDefaults standardUserDefaults] setObject:[NSData dataWithBytes:overrides.data() length:overrides.size()]
+                                                  forKey:@"autoLanguageOverrides"];
     }
 
     // TODO: Research API to convert character into CGKeyCode more elegantly!
@@ -670,6 +733,12 @@ extern "C" {
                 if (vTempOffOpenTyping && !_hasJustUsedHotKey && _lastFlag & kCGEventFlagMaskCommand) {
                     vTempOffEngine();
                 }
+                //tap Option: flip the last word between English and Vietnamese
+                if (vLanguage == 1 && !_hasJustUsedHotKey && (_lastFlag & MODIFIER_KEYS) == kCGEventFlagMaskAlternate && vFlipLastWord()) {
+                    _proxy = proxy;
+                    SendHookResult();
+                    saveLanguageOverrides();
+                }
                 _lastFlag = 0;
                 _hasJustUsedHotKey = false;
             }
@@ -714,6 +783,8 @@ extern "C" {
                 NSString *currentLanguage = languages.firstObject;
                 CFRelease(isource);
                 if (currentLanguage != nil && ![currentLanguage isLike:@"en"]) {
+                    if (type == kCGEventKeyDown)
+                        RequestNewSession(); //the engine doesn't see this key
                     return event;
                 }
             }
@@ -748,51 +819,7 @@ extern "C" {
                 return event;
             } else if (pData->code == vWillProcess || pData->code == vRestore || pData->code == vRestoreAndStartNewSession) { //handle result signal
                 
-                //fix autocomplete
-                if (shouldUseRecommendWorkaround(FRONT_APP) && pData->extCode != 4) {
-                    if (vFixChromiumBrowser && [_unicodeCompoundApp containsObject:FRONT_APP]) {
-                        if (pData->backspaceCount > 0) {
-                            SendShiftAndLeftArrow();
-                            if (pData->backspaceCount == 1)
-                                pData->backspaceCount--;
-                        }
-                    } else {
-                        SendEmptyCharacter();
-                        pData->backspaceCount++;
-                    
-                    }
-                }
-
-                if (shouldUseSelectionReplacement(FRONT_APP) && pData->backspaceCount > 0) {
-                    for (_i = 0; _i < pData->backspaceCount; _i++) {
-                        SendShiftAndLeftArrow();
-                    }
-                    pData->backspaceCount = 0;
-                }
-                
-                //send backspace
-                if (pData->backspaceCount > 0 && pData->backspaceCount < MAX_BUFF) {
-                    for (_i = 0; _i < pData->backspaceCount; _i++) {
-                        SendBackspace();
-                    }
-                }
-                
-                //send new character
-                if (!vSendKeyStepByStep) {
-                    SendNewCharString();
-                } else {
-                    if (pData->newCharCount > 0 && pData->newCharCount <= MAX_BUFF) {
-                        for (int i = pData->newCharCount - 1; i >= 0; i--) {
-                            SendKeyCode(pData->charData[i]);
-                        }
-                    }
-                    if (pData->code == vRestore || pData->code == vRestoreAndStartNewSession) {
-                        SendKeyCode(_keycode | ((_flag & kCGEventFlagMaskAlphaShift) || (_flag & kCGEventFlagMaskShift) ? CAPS_MASK : 0));
-                    }
-                    if (pData->code == vRestoreAndStartNewSession) {
-                        startNewSession();
-                    }
-                }
+                SendHookResult();
             } else if (pData->code == vReplaceMaro) { //MACRO
                 handleMacro();
             }

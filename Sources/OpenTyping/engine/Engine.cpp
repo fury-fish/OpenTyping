@@ -93,6 +93,11 @@ vector<Uint32> _typingStatesData;
 static Uint32 KeyStates[MAX_BUFF];
 static Byte _stateIndex = 0;
 static vector<Uint32> _rawKeys; //every key of the word; KeyStates drops one when a tone key is doubled (tesst -> test)
+//the word just finished, for vFlipLastWord; empty if the caret is no longer right behind it
+static vector<Uint32> _lastRawKeys;
+static vector<Uint32> _lastTelexWord;
+static Uint32 _lastBreakKey = 0;
+static bool _isLastWordRaw = false;
 static bool _rawKeysLost = false; //_rawKeys and KeyStates are unknown, because the user edited a changed word
 
 static bool tempDisableKey = false;
@@ -142,6 +147,9 @@ void* vKeyInit() {
     _typingStatesData.clear();
     _typingStates.clear();
     _longWordHelper.clear();
+    _rawKeys.clear();
+    _rawKeysLost = false;
+    _lastRawKeys.clear();
     return &HookState;
 }
 
@@ -1227,6 +1235,10 @@ void handleQuickTelex(const Uint16& data, const bool& isCaps) {
 }
 
 void restoreRawKeys(const int& handleCode) {
+    if (_stateIndex == _rawKeys.size())
+        _isLastWordRaw = true;
+    else
+        _lastRawKeys.clear();
     hCode = handleCode;
     hBPC = _index;
     hNCC = _stateIndex;
@@ -1269,18 +1281,25 @@ WordLanguage getFinishedWordLanguage() {
     return hasMark ? WordLanguage::Vietnamese : WordLanguage::Unknown;
 }
 
+string toLowerCaseWord(const vector<Uint32>& keys) {
+    string word;
+    for (const Uint32& item : keys) {
+        word += (char)keyCodeToCharacter(item & CHAR_MASK);
+    }
+    return word;
+}
+
 /**
  * Call when a word ends. Return true if it is English and its raw keys are being sent back.
  */
 bool keepEnglishWord(const int& handleCode) {
     if (!isAutoDetecting() || _index == 0 || _spaceCount > 0 || !_longWordHelper.empty())
         return false;
-    if (!_rawKeysLost && isChangedByTelex()) {
-        string rawWord;
-        for (const Uint32& rawKey : _rawKeys) {
-            rawWord += (char)keyCodeToCharacter(rawKey & CHAR_MASK);
-        }
-        if (_rawKeys.size() <= MAX_BUFF && ldShouldKeepEnglish(rawWord)) {
+    if (!_rawKeysLost && isChangedByTelex() && _rawKeys.size() <= MAX_BUFF) {
+        _lastRawKeys = _rawKeys;
+        _lastTelexWord.assign(TypingWord, TypingWord + _index);
+        _isLastWordRaw = false;
+        if (ldShouldKeepEnglish(toLowerCaseWord(_rawKeys))) {
             _stateIndex = (Byte)_rawKeys.size();
             std::copy(_rawKeys.begin(), _rawKeys.end(), KeyStates);
             restoreRawKeys(handleCode);
@@ -1345,6 +1364,7 @@ bool checkQuickConsonant() {
         }
         if (l == 1) {
             _hasHandleQuickConsonant = true;
+            _lastRawKeys.clear();
             for (i = _index - 1; i >= 0; i--) {
                 hData[_index - 1 - i] = GET(TypingWord[i]);
             }
@@ -1385,6 +1405,39 @@ void vEnglishMode(const vKeyEventState& state, const Uint16& data, const bool& i
     }
 }
 
+bool vFlipLastWord() {
+    // shortcut: not for VNI Windows and compound Unicode, where the platform counts bytes per character itself
+    if (!isAutoDetecting() || _lastRawKeys.empty() || IS_DOUBLE_CODE(vCodeTable) || !keyCodeToCharacter(_lastBreakKey))
+        return false;
+    const vector<Uint32>& oldWord = _isLastWordRaw ? _lastRawKeys : _lastTelexWord;
+    const vector<Uint32>& newWord = _isLastWordRaw ? _lastTelexWord : _lastRawKeys;
+    if (oldWord.size() + 2 >= MAX_BUFF || newWord.size() + 2 >= MAX_BUFF)
+        return false;
+    
+    hCode = vWillProcess;
+    hExt = 0;
+    hBPC = (Byte)oldWord.size() + 1; //and the space or punctuation behind it
+    hNCC = (Byte)newWord.size() + 1;
+    hData[0] = _lastBreakKey;
+    for (i = 0; i < newWord.size(); i++) {
+        hData[newWord.size() - i] = GET(newWord[i]);
+    }
+    
+    //keep the typing history the same as the screen
+    if (!_typingStates.empty())
+        _typingStates.back() = newWord;
+    if (_spaceCount > 0) {
+        std::copy(newWord.begin(), newWord.end(), TypingWord);
+        _index = (Byte)newWord.size();
+    }
+    
+    _isLastWordRaw = !_isLastWordRaw;
+    const WordLanguage language = _isLastWordRaw ? WordLanguage::English : WordLanguage::Vietnamese;
+    ldSetOverride(toLowerCaseWord(_lastRawKeys), language);
+    ldObserve(language);
+    return true;
+}
+
 void vKeyHandleEvent(const vKeyEvent& event,
                      const vKeyEventState& state,
                      const Uint16& data,
@@ -1394,6 +1447,8 @@ void vKeyHandleEvent(const vKeyEvent& event,
                capsStatus == 2); //caps lock
     if (event == vKeyEvent::Mouse)
         ldResetContext();
+    _lastRawKeys.clear();
+    _lastBreakKey = data | (capsStatus == 1 ? CAPS_MASK : 0);
     if ((IS_NUMBER_KEY(data) && capsStatus == 1)
         || otherControlKey || isWordBreak(event, state, data) || (_index == 0 && IS_NUMBER_KEY(data))) {
         hCode = vDoNothing;

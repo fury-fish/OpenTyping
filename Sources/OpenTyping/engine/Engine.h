@@ -243,6 +243,12 @@ void vSetCheckSpelling();
 void vTempOffEngine(const bool& off=true);
 
 /**
+ * Swap the word just finished between English and Vietnamese, and remember the choice.
+ * Return true if there is something to send (backspaces and new characters).
+ */
+bool vFlipLastWord();
+
+/**
  * some utils function
  */
 wstring utf8ToWideString(const string& str);

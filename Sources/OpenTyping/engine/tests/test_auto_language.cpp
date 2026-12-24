@@ -48,6 +48,15 @@ static void testUpperCaseFirstCharacter() {
     clickMouse();
 }
 
+// the platform calls vKeyInit again after the computer wakes up
+static void testInitForgetsHalfTypedWord() {
+    typeWith(1, "test a");
+    vKeyInit();
+    screen.clear();
+    for (char c : std::string("test ")) pressKey(c);
+    CHECK_EQ(wideStringToUtf8(screen), "test ");
+}
+
 static void testMacroWins() {
     vUseMacro = 1;
     addMacro("tét", "kiem tra"); // macros are matched against the text on screen
@@ -124,6 +133,7 @@ int main() {
     testContextIsForgottenAfterClick();
     testEditedWords();
     testUpperCaseFirstCharacter();
+    testInitForgetsHalfTypedWord();
     testMacroWins();
     testOffAndVniAreUnchanged();
     CHECK(accuracy("fixtures/vi.txt") >= 99.5);
