@@ -52,7 +52,7 @@ void OpenTypingManager::freeEngine() {
 }
 
 bool OpenTypingManager::checkUpdate(string& newVersion) {
-	wstring dataW = OpenTypingHelper::getContentOfUrl(L"https://raw.githubusercontent.com/fury-fish/OpenTyping/master/version.json");
+	wstring dataW = OpenTypingHelper::getContentOfUrl(L"https://raw.githubusercontent.com/fury-fish/OpenTyping/main/version.json");
 	string data = wideStringToUtf8(dataW);
 
 	//simple parse

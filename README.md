@@ -59,7 +59,7 @@ Bộ gõ tiếng Việt mới cho macOS, sử dụng kỹ thuật `Backspace`. L
 - ...
 
 
-[Changelog](https://github.com/fury-fish/OpenTyping/blob/master/CHANGELOG.md)
+[Changelog](https://github.com/fury-fish/OpenTyping/blob/main/CHANGELOG.md)
 
 ## Cài đặt:
 **Cài đặt thủ công:**  
@@ -75,8 +75,8 @@ OpenTyping cần cấp quyền, vào *System Preferences -> Security & Privacy -
 - Fanpage: [https://www.facebook.com/OpenKeyVN](https://www.facebook.com/OpenKeyVN)
 
 ## Liên kết
-- [OpenTyping cho Windows, xem chi tiết tại đây](https://github.com/fury-fish/OpenTyping/tree/master/Sources/OpenTyping/win32)
-- [OpenTyping cho Linux (đang phát triển)](https://github.com/fury-fish/OpenTyping/tree/master/Sources/OpenTyping/linux)
+- [OpenTyping cho Windows, xem chi tiết tại đây](https://github.com/fury-fish/OpenTyping/tree/main/Sources/OpenTyping/win32)
+- [OpenTyping cho Linux (đang phát triển)](https://github.com/fury-fish/OpenTyping/tree/main/Sources/OpenTyping/linux)
 - Dữ liệu tần suất từ Anh/Việt: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, giấy phép CC-BY-SA 4.0.
 ## Một điều nhỏ nhoi
 Đừng quên ủng hộ tác giả bằng cách mua ly cafe cho tác giả tỉnh ngủ nhé:  
