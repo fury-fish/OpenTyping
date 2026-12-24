@@ -2,9 +2,9 @@
 # This .gitignore file was automatically created by Microsoft(R) Visual Studio.
 ################################################################################
 
-/Sources/OpenKey/win32/OpenKey/.vs/OpenKey
-/Sources/OpenKey/win32/OpenKey/x64/Debug
-/Sources/OpenKey/win32/OpenKey/x64/Release
-/Sources/OpenKey/win32/OpenKey/OpenKey/x64/Debug
-/Sources/OpenKey/win32/OpenKey/OpenKey/x64/Release
-/Sources/OpenKey/win32/OpenKey/OpenKeyUpdate/x64/Release
+/Sources/OpenTyping/win32/OpenTyping/.vs/OpenTyping
+/Sources/OpenTyping/win32/OpenTyping/x64/Debug
+/Sources/OpenTyping/win32/OpenTyping/x64/Release
+/Sources/OpenTyping/win32/OpenTyping/OpenTyping/x64/Debug
+/Sources/OpenTyping/win32/OpenTyping/OpenTyping/x64/Release
+/Sources/OpenTyping/win32/OpenTyping/OpenTypingUpdate/x64/Release
