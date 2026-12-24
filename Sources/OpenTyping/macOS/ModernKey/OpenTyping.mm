@@ -19,6 +19,7 @@
                             (_flag & kCGEventFlagMaskAlternate) || (_flag & kCGEventFlagMaskSecondaryFn) || \
                             (_flag & kCGEventFlagMaskNumericPad) || (_flag & kCGEventFlagMaskHelp)
 
+#define MAX_TAP_SECONDS 0.5 //longer is holding the key, e.g. push to talk
 #define MODIFIER_KEYS (kCGEventFlagMaskCommand | kCGEventFlagMaskControl | kCGEventFlagMaskAlternate | kCGEventFlagMaskShift | kCGEventFlagMaskSecondaryFn)
 #define DYNA_DATA(macro, pos) (macro ? pData->macroData[pos] : pData->charData[pos])
 #define MAX_UNICODE_STRING  20
@@ -70,6 +71,7 @@ extern "C" {
     CGEventRef _newEventDown, _newEventUp;
     CGKeyCode _keycode;
     CGEventFlags _flag, _lastFlag = 0, _privateFlag;
+    CFAbsoluteTime _modifierDownTime = 0;
     CGEventTapProxy _proxy;
     
     Uint16 _newCharString[MAX_UNICODE_STRING];
@@ -523,7 +525,7 @@ extern "C" {
         
         //the case when hCode is vRestore or vRestoreAndStartNewSession, the word is invalid and last key is control key such as TAB, LEFT ARROW, RIGHT ARROW,...
         if (_willSendControlKey) {
-            SendKeyCode(_keycode);
+            SendKeyCode(typedKey()); //keep Shift: Shift + Return must not send the message
         }
     }
             
@@ -711,6 +713,7 @@ extern "C" {
             _hasJustUsedHotKey = _lastFlag != 0;
         } else if (type == kCGEventFlagsChanged) {
             if (_lastFlag == 0 || _lastFlag < _flag) {
+                _modifierDownTime = CFAbsoluteTimeGetCurrent();
                 _lastFlag = _flag;
             } else if (_lastFlag > _flag)  {
                 //check switch
@@ -734,7 +737,8 @@ extern "C" {
                     vTempOffEngine();
                 }
                 //tap Option: flip the last word between English and Vietnamese
-                if (vLanguage == 1 && !_hasJustUsedHotKey && (_lastFlag & MODIFIER_KEYS) == kCGEventFlagMaskAlternate && vFlipLastWord()) {
+                if (vLanguage == 1 && !_hasJustUsedHotKey && (_lastFlag & MODIFIER_KEYS) == kCGEventFlagMaskAlternate &&
+                    CFAbsoluteTimeGetCurrent() - _modifierDownTime < MAX_TAP_SECONDS && vFlipLastWord()) {
                     _proxy = proxy;
                     SendHookResult();
                     saveLanguageOverrides();

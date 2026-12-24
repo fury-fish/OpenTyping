@@ -444,6 +444,12 @@ void saveSpecialChar() {
     _specialChar.clear();
 }
 
+void clearRawKeys() {
+    _stateIndex = 0;
+    _rawKeys.clear();
+    _rawKeysLost = false;
+}
+
 //back to an earlier word: its keys are only known if Telex didn't change it
 void restoreRawKeysFromWord() {
     for (i = 0; i < _index; i++) {
@@ -488,9 +494,7 @@ void startNewSession() {
     hBPC = 0;
     hNCC = 0;
     tempDisableKey = false;
-    _stateIndex = 0;
-    _rawKeys.clear();
-    _rawKeysLost = false;
+    clearRawKeys();
     _hasHandledMacro = false;
     _hasHandleQuickConsonant = false;
     _longWordHelper.clear();
@@ -1465,7 +1469,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
             //raw keys are ready to send
         } else if ((vQuickStartConsonant || vQuickEndConsonant) && !tempDisableKey && isMacroBreakCode(data)) {
             checkQuickConsonant();
-        } else if ((vRestoreIfWrongSpelling || isAutoDetecting()) && event == vKeyEvent::Keyboard && isWordBreak(event, state, data)) { //restore key if wrong spelling with break-key
+        } else if ((vRestoreIfWrongSpelling || isAutoDetecting()) && event == vKeyEvent::Keyboard && !otherControlKey && isWordBreak(event, state, data)) { //restore key if wrong spelling with break-key
             if (!tempDisableKey && vCheckSpelling) {
                 checkSpelling(true); //force check spelling
             }
@@ -1495,6 +1499,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
             _willTempOffEngine = false;
         } else if (hCode == vReplaceMaro || _hasHandleQuickConsonant) {
             _index = 0;
+            clearRawKeys();
         }
         
         //insert key for macro function
@@ -1684,7 +1689,7 @@ void vKeyHandleEvent(const vKeyEvent& event,
             }
             _index = 0;
             tempDisableKey = false;
-            _stateIndex = 0;
+            clearRawKeys();
             hExt = 3;
             _specialChar.push_back(data | (_isCaps ? CAPS_MASK : 0));
         }

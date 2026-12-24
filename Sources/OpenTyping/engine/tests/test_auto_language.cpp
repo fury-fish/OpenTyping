@@ -57,6 +57,28 @@ static void testInitForgetsHalfTypedWord() {
     CHECK_EQ(wideStringToUtf8(screen), "test ");
 }
 
+// these end a word without starting a new session
+static void testWordAfterBracketOrMacro() {
+    vInputType = vSimpleTelex1;
+    CHECK_EQ(typeWith(1, "[test "), "[test ");
+    CHECK_EQ(typeWith(1, "moiws[test "), "mới[test ");
+    vInputType = vTelex;
+    vUseMacro = 1;
+    addMacro("btw", "by the way");
+    CHECK_EQ(typeWith(1, "btw,test "), "by the way,test ");
+    deleteMacro("btw");
+    vUseMacro = 0;
+}
+
+// a restored word is sent together with the key that ended it, and that would lose Command or Control
+static void testShortcutsAreLeftAlone() {
+    for (const char* word : {"test", "ufwt"}) {
+        typeWith(1, word);
+        vKeyHandleEvent(vKeyEvent::Keyboard, vKeyEventState::KeyDown, KEY_RETURN, 0, true);
+        CHECK_EQ((long long)hook->code, (long long)vDoNothing);
+    }
+}
+
 static void testMacroWins() {
     vUseMacro = 1;
     addMacro("tét", "kiem tra"); // macros are matched against the text on screen
@@ -134,6 +156,8 @@ int main() {
     testEditedWords();
     testUpperCaseFirstCharacter();
     testInitForgetsHalfTypedWord();
+    testWordAfterBracketOrMacro();
+    testShortcutsAreLeftAlone();
     testMacroWins();
     testOffAndVniAreUnchanged();
     CHECK(accuracy("fixtures/vi.txt") >= 99.5);

@@ -28,6 +28,7 @@ redistribute your new version, it MUST be open source.
 #define MASK_SCROLL				0x40
 
 #define OTHER_CONTROL_KEY (_flag & MASK_ALT) || (_flag & MASK_CONTROL)
+#define MAX_TAP_MILLISECONDS 500 //longer is holding the key
 #define MODIFIER_KEYS (MASK_SHIFT | MASK_CONTROL | MASK_ALT | MASK_WIN)
 #define DYNA_DATA(macro, pos) (macro ? pData->macroData[pos] : pData->charData[pos])
 #define EMPTY_HOTKEY 0xFE0000FE
@@ -50,6 +51,7 @@ static vKeyHookState* pData;
 static vector<Uint16> _syncKey;
 static Uint32 _flag = 0, _lastFlag = 0, _privateFlag;
 static bool _flagChanged = false, _isFlagKey;
+static DWORD _modifierDownTime = 0;
 static Uint16 _keycode;
 static Uint16 _newChar, _newCharHi;
 
@@ -608,8 +610,10 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 		}
 		_hasJustUsedHotKey = _lastFlag != 0;
 	} else if (_isFlagKey) {
-		if (_lastFlag == 0 || _lastFlag < _flag)
+		if (_lastFlag == 0 || _lastFlag < _flag) {
 			_lastFlag = _flag;
+			_modifierDownTime = keyboardData->time;
+		}
 		else if (_lastFlag > _flag) {
 			//check switch
 			if (checkHotKey(vSwitchKeyStatus, GET_SWITCH_KEY(vSwitchKeyStatus) != 0xFE)) {
@@ -622,7 +626,8 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			}
 			//tap right Ctrl: flip the last word between English and Vietnamese
 			if (vLanguage == 1 && !_hasJustUsedHotKey && keyboardData->vkCode == VK_RCONTROL &&
-				(_lastFlag & MODIFIER_KEYS) == MASK_CONTROL && vFlipLastWord()) {
+				(_lastFlag & MODIFIER_KEYS) == MASK_CONTROL &&
+				keyboardData->time - _modifierDownTime < MAX_TAP_MILLISECONDS && vFlipLastWord()) {
 				//Windows still sees Ctrl down here, and Ctrl + Backspace would delete a whole word
 				prepareKeyEvent(keyEvent[0], VK_RCONTROL, false, KEYEVENTF_EXTENDEDKEY);
 				SendInput(1, keyEvent, sizeof(INPUT));
