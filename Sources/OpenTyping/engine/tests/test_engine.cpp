@@ -8,5 +8,10 @@ int main() {
     CHECK_EQ((long long)typeKeys("were").find('\0'), (long long)std::string::npos);
     CHECK_EQ(typeKeys("were"), "uể"); // same as "tuweer" => "tuể"
     CHECK_EQ(typeKeys("tuweer"), "tuể");
+    CHECK_EQ(typeKeys("aafa"), "àa"); // undo ^ on a vowel that already has a tone
+    CHECK_EQ(typeKeys("uwfw"), "ùw");
+    // typeKeys clicks the mouse first: a half-typed invalid word must not leak into the next one
+    typeKeys("ufww");
+    CHECK_EQ(typeKeys("moiws"), "mới");
     return finishTests();
 }
