@@ -41,7 +41,7 @@ int CF_HTML = RegisterClipboardFormat(_T("HTML Format"));
 int CF_OPENTYPING = RegisterClipboardFormat(_T("OpenTyping Format"));
 
 void OpenTypingHelper::openTyping() {
-	LONG nError = RegOpenTypingEx(HKEY_CURRENT_USER, sk, NULL, KEY_ALL_ACCESS, &hKey);
+	LONG nError = RegOpenKeyEx(HKEY_CURRENT_USER, sk, NULL, KEY_ALL_ACCESS, &hKey);
 	if (nError == ERROR_FILE_NOT_FOUND) 	{
 		nError = RegCreateKeyEx(HKEY_CURRENT_USER, sk, NULL, NULL, REG_OPTION_NON_VOLATILE, KEY_CREATE_SUB_KEY, NULL, &hKey, NULL);
 	}
@@ -99,13 +99,13 @@ void OpenTypingHelper::registerRunOnStartup(const int& val) {
 			sprintf_s(buff, "schtasks /create /sc onlogon /tn OpenTyping /rl highest /tr \"%s\" /f", path.c_str());
 			WinExec(buff, SW_HIDE);
 		} else {
-			RegOpenTypingEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
+			RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
 			wstring path = getFullPath();
 			RegSetValueEx(hKey, _T("OpenTyping"), 0, REG_SZ, (byte*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
 			RegCloseKey(hKey);
 		}
 	} else {
-		RegOpenTypingEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
+		RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
 		RegDeleteValue(hKey, _T("OpenTyping"));
 		RegCloseKey(hKey);
 		WinExec("schtasks /delete  /tn OpenTyping /f", SW_HIDE);
