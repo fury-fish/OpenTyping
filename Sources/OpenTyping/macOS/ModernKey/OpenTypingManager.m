@@ -189,6 +189,11 @@ static CFRunLoopSourceRef runLoopSource;
                     //can not parse json
                 }
             }
+        } else if (callback != nil) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                callback();
+                [self showMessage:parent message:@"Không kiểm tra được bản mới!" subMsg:@"Hãy kiểm tra kết nối mạng rồi thử lại."];
+            });
         }
     }] resume];
 }

@@ -7,7 +7,6 @@
 //
 
 #import <Cocoa/Cocoa.h>
-#import "ViewController.h"
 
 #define OPENTYPING_BUNDLE @"com.furyfish.opentyping"
 
@@ -26,6 +25,7 @@
 
 -(void)setGrayIcon:(BOOL)val;
 
+-(void)onControlPanelSelected;
 -(void)onMacroSelected;
 -(void)onQuickConvert;
 -(void)setQuickConvertString;
