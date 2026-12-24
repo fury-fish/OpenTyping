@@ -5,6 +5,7 @@ static void testContext() {
     ldResetContext();
     CHECK(ldShouldKeepEnglish("test"));
     CHECK(!ldShouldKeepEnglish("car"));
+    CHECK(!ldShouldKeepEnglish("been")); // close call without context: bên
     CHECK(!ldShouldKeepEnglish("moiws")); // not an English word
     ldObserve(WordLanguage::Vietnamese);
     CHECK(!ldShouldKeepEnglish("too"));

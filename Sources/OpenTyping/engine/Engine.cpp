@@ -11,6 +11,7 @@
 #include <string.h>
 #include <list>
 #include "Macro.h"
+#include "LanguageDetector.h"
 
 static vector<Uint8> _charKeyCode = {
     KEY_BACKQUOTE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUALS,
@@ -91,6 +92,8 @@ vector<Uint32> _typingStatesData;
  */
 static Uint32 KeyStates[MAX_BUFF];
 static Byte _stateIndex = 0;
+static vector<Uint32> _rawKeys; //every key of the word; KeyStates drops one when a tone key is doubled (tesst -> test)
+static bool _rawKeysLost = false; //_rawKeys and KeyStates are unknown, because the user edited a changed word
 
 static bool tempDisableKey = false;
 static int capsElem;
@@ -367,6 +370,7 @@ void insertKey(const Uint16& keyCode, const bool& isCaps, const bool& isCheckSpe
 }
 
 void insertState(const Uint16& keyCode, const bool& isCaps) {
+    _rawKeys.push_back(keyCode | (isCaps ? CAPS_MASK : 0));
     if (_stateIndex >= MAX_BUFF) {
         //left shift
         for (iii = 0; iii < MAX_BUFF - 1; iii++) {
@@ -432,6 +436,21 @@ void saveSpecialChar() {
     _specialChar.clear();
 }
 
+//back to an earlier word: its keys are only known if Telex didn't change it
+void restoreRawKeysFromWord() {
+    for (i = 0; i < _index; i++) {
+        if (TypingWord[i] & (MARK_MASK | TONE_MASK | TONEW_MASK)) {
+            _rawKeysLost = true;
+            return;
+        }
+    }
+    for (i = 0; i < _index; i++) {
+        KeyStates[i] = TypingWord[i];
+    }
+    _stateIndex = _index;
+    _rawKeys.assign(TypingWord, TypingWord + _index);
+}
+
 void restoreLastTypingState() {
     if (_typingStates.size() > 0) {
         _typingStatesData = _typingStates.back();
@@ -449,6 +468,8 @@ void restoreLastTypingState() {
                     TypingWord[i] = _typingStatesData[i];
                 }
                 _index = (Byte)_typingStatesData.size();
+                if (_stateIndex == 0)
+                    restoreRawKeysFromWord();
             }
         }
     }
@@ -460,6 +481,8 @@ void startNewSession() {
     hNCC = 0;
     tempDisableKey = false;
     _stateIndex = 0;
+    _rawKeys.clear();
+    _rawKeysLost = false;
     _hasHandledMacro = false;
     _hasHandleQuickConsonant = false;
     _longWordHelper.clear();
@@ -1045,6 +1068,8 @@ void upperCaseFirstCharacter() {
         hBPC = 0;
         hNCC = 1;
         TypingWord[0] |= CAPS_MASK;
+        KeyStates[0] |= CAPS_MASK;
+        _rawKeys[0] |= CAPS_MASK;
         hData[0] = GET(TypingWord[0]);
         _upperCaseStatus = 0;
         if (vUseMacro)
@@ -1201,22 +1226,71 @@ void handleQuickTelex(const Uint16& data, const bool& isCaps) {
     insertKey(_quickTelex[data][1], isCaps, false);
 }
 
+void restoreRawKeys(const int& handleCode) {
+    hCode = handleCode;
+    hBPC = _index;
+    hNCC = _stateIndex;
+    for (i = 0; i < _stateIndex; i++) {
+        TypingWord[i] = KeyStates[i];
+        hData[_stateIndex - 1 - i] = TypingWord[i];
+    }
+    _index = _stateIndex;
+}
+
 bool checkRestoreIfWrongSpelling(const int& handleCode) {
+    if (_rawKeysLost)
+        return false;
     for (ii = 0; ii < _index; ii++) {
         if (!IS_CONSONANT(CHR(ii)) &&
             (TypingWord[ii] & MARK_MASK || TypingWord[ii] & TONE_MASK || TypingWord[ii] & TONEW_MASK)) {
-            
-            hCode = handleCode;
-            hBPC = _index;
-            hNCC = _stateIndex;
-            for (i = 0; i < _stateIndex; i++) {
-                TypingWord[i] = KeyStates[i];
-                hData[_stateIndex - 1 - i] = TypingWord[i];
-            }
-            _index = _stateIndex;
+            restoreRawKeys(handleCode);
             return true;
         }
     }
+    return false;
+}
+
+bool isAutoDetecting() {
+    return vAutoDetectLanguage && vInputType != vVNI;
+}
+
+bool isChangedByTelex() {
+    return _index != _rawKeys.size() || !std::equal(_rawKeys.begin(), _rawKeys.end(), TypingWord);
+}
+
+WordLanguage getFinishedWordLanguage() {
+    bool hasVowel = false, hasMark = false;
+    for (i = 0; i < _index; i++) {
+        hasVowel = hasVowel || !IS_CONSONANT(CHR(i));
+        hasMark = hasMark || (TypingWord[i] & (MARK_MASK | TONE_MASK | TONEW_MASK));
+    }
+    if (tempDisableKey) //not a Vietnamese syllable; short ones are often chat slang: ko, dc, ntn
+        return hasVowel && _index >= 3 ? WordLanguage::English : WordLanguage::Unknown;
+    return hasMark ? WordLanguage::Vietnamese : WordLanguage::Unknown;
+}
+
+/**
+ * Call when a word ends. Return true if it is English and its raw keys are being sent back.
+ */
+bool keepEnglishWord(const int& handleCode) {
+    if (!isAutoDetecting() || _index == 0 || _spaceCount > 0 || !_longWordHelper.empty())
+        return false;
+    if (!_rawKeysLost && isChangedByTelex()) {
+        string rawWord;
+        for (const Uint32& rawKey : _rawKeys) {
+            rawWord += (char)keyCodeToCharacter(rawKey & CHAR_MASK);
+        }
+        if (_rawKeys.size() <= MAX_BUFF && ldShouldKeepEnglish(rawWord)) {
+            _stateIndex = (Byte)_rawKeys.size();
+            std::copy(_rawKeys.begin(), _rawKeys.end(), KeyStates);
+            restoreRawKeys(handleCode);
+            ldObserve(WordLanguage::English);
+            return true;
+        }
+    }
+    if (!tempDisableKey && vCheckSpelling)
+        checkSpelling(true);
+    ldObserve(getFinishedWordLanguage());
     return false;
 }
 
@@ -1318,6 +1392,8 @@ void vKeyHandleEvent(const vKeyEvent& event,
                      const bool& otherControlKey) {
     _isCaps = (capsStatus == 1 || //shift
                capsStatus == 2); //caps lock
+    if (event == vKeyEvent::Mouse)
+        ldResetContext();
     if ((IS_NUMBER_KEY(data) && capsStatus == 1)
         || otherControlKey || isWordBreak(event, state, data) || (_index == 0 && IS_NUMBER_KEY(data))) {
         hCode = vDoNothing;
@@ -1330,9 +1406,11 @@ void vKeyHandleEvent(const vKeyEvent& event,
             hCode = vReplaceMaro;
             hBPC = (Byte)hMacroKey.size();
             _hasHandledMacro = true;
+        } else if (event == vKeyEvent::Keyboard && !otherControlKey && keepEnglishWord(vRestoreAndStartNewSession)) {
+            //raw keys are ready to send
         } else if ((vQuickStartConsonant || vQuickEndConsonant) && !tempDisableKey && isMacroBreakCode(data)) {
             checkQuickConsonant();
-        } else if (vRestoreIfWrongSpelling && event == vKeyEvent::Keyboard && isWordBreak(event, state, data)) { //restore key if wrong spelling with break-key
+        } else if ((vRestoreIfWrongSpelling || isAutoDetecting()) && event == vKeyEvent::Keyboard && isWordBreak(event, state, data)) { //restore key if wrong spelling with break-key
             if (!tempDisableKey && vCheckSpelling) {
                 checkSpelling(true); //force check spelling
             }
@@ -1390,9 +1468,11 @@ void vKeyHandleEvent(const vKeyEvent& event,
             hBPC = (Byte)hMacroKey.size();
             _spaceCount++;
             _hasHandledMacro = true;
+        } else if (keepEnglishWord(vRestore)) {
+            _spaceCount++;
         } else if ((vQuickStartConsonant || vQuickEndConsonant) && !tempDisableKey && checkQuickConsonant()) {
             _spaceCount++;
-        } else if (vRestoreIfWrongSpelling && tempDisableKey && !_hasHandledMacro) { //restore key if wrong spelling
+        } else if ((vRestoreIfWrongSpelling || isAutoDetecting()) && tempDisableKey && !_hasHandledMacro) { //restore key if wrong spelling
             if (!checkRestoreIfWrongSpelling(vRestore)) {
                 hCode = vDoNothing;
             }
@@ -1431,6 +1511,10 @@ void vKeyHandleEvent(const vKeyEvent& event,
                 restoreLastTypingState();
             }
         } else {
+            if (isChangedByTelex())
+                _rawKeysLost = true;
+            if (!_rawKeys.empty())
+                _rawKeys.pop_back();
             if (_stateIndex > 0) {
                 _stateIndex--;
             }

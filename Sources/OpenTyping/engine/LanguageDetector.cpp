@@ -11,7 +11,7 @@
 
 // added to the word score, same unit: 10 * ln(odds)
 static const int VIETNAMESE_CONTEXT = -40;
-static const int NEUTRAL_CONTEXT = 0;
+static const int NEUTRAL_CONTEXT = -12; // people turn this keyboard on to type Vietnamese
 static const int ENGLISH_CONTEXT = 22;
 
 static int _context = NEUTRAL_CONTEXT;

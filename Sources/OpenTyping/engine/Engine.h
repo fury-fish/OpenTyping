@@ -188,6 +188,12 @@ extern int vOtherLanguage;
 extern int vTempOffOpenTyping;
 
 /**
+ * 0: No; 1: Yes
+ * Keep English words as they are typed: test -> test, not tét (Telex only)
+ */
+extern int vAutoDetectLanguage;
+
+/**
  * Call this function first to receive data pointer
  */
 void* vKeyInit();

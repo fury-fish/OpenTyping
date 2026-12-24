@@ -13,5 +13,8 @@ int main() {
     // typeKeys clicks the mouse first: a half-typed invalid word must not leak into the next one
     typeKeys("ufww");
     CHECK_EQ(typeKeys("moiws"), "mới");
+    // going back to an earlier word: its keys are gone, so it must not be "restored" from the new ones
+    CHECK_EQ(typeKeys("tets x<<g "), "tétg ");
+    CHECK_EQ(typeKeys("moiws<s "), "mơs ");
     return finishTests();
 }

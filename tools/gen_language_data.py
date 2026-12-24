@@ -15,7 +15,7 @@ import unicodedata
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent.parent / "Sources/OpenTyping/engine"
-TOP_ENGLISH_WORDS = 10000
+TOP_ENGLISH_WORDS = 20000
 MIN_VIETNAMESE_PROBABILITY = 1e-7
 TONES = "\u0300\u0301\u0303\u0309\u0323"
 

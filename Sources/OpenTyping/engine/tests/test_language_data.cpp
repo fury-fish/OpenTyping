@@ -9,7 +9,7 @@ static int scoreOf(const char* word) {
 }
 
 int main() {
-    CHECK(kLanguageScoreCount >= 700 && kLanguageScoreCount <= 1100);
+    CHECK(kLanguageScoreCount >= 1300 && kLanguageScoreCount <= 1800);
     for (int n = 0; n < kLanguageScoreCount; n++) {
         const char* word = kLanguageScores[n].word;
         CHECK(*word && strspn(word, "abcdefghijklmnopqrstuvwxyz") == strlen(word));

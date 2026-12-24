@@ -11,7 +11,7 @@ int vLanguage = 1, vInputType = vTelex, vFreeMark = 0, vCodeTable = 0, vCheckSpe
     vQuickTelex = 0, vSwitchKeyStatus = 0, vRestoreIfWrongSpelling = 1, vFixRecommendBrowser = 0, vUseMacro = 0,
     vUseMacroInEnglishMode = 0, vAutoCapsMacro = 0, vSendKeyStepByStep = 0, vUseSmartSwitchKey = 0,
     vUpperCaseFirstChar = 0, vTempOffSpelling = 0, vAllowConsonantZFWJ = 1, vQuickStartConsonant = 0,
-    vQuickEndConsonant = 0, vRememberCode = 0, vOtherLanguage = 0, vTempOffOpenTyping = 0;
+    vQuickEndConsonant = 0, vRememberCode = 0, vOtherLanguage = 0, vTempOffOpenTyping = 0, vAutoDetectLanguage = 0;
 
 static int failures = 0;
 

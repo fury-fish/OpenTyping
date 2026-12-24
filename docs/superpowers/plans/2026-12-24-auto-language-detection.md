@@ -26,7 +26,7 @@ Dữ liệu: [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords)
 Đây là mô phỏng trên từng từ, không phải kết quả gõ thật. Văn phong phụ đề khác email và code, nên Task 4 kiểm tra lại bằng câu đầy đủ.
 
 ### Cách quyết định
-- Bảng chỉ chứa từ Anh mà Telex làm biến dạng: 882 từ trong 10.000 từ phổ biến nhất, khoảng 8 KB.
+- Bảng chỉ chứa từ Anh mà Telex làm biến dạng: 1.560 từ trong 20.000 từ phổ biến nhất (bản đầu của plan dùng 10.000; mở rộng để có `reset`, `buffer`...).
 - `score = round(10 * ln(P_anh(phím thô) / P_việt(chữ sau bỏ dấu)))`, kẹp trong [-127, 127]. Ví dụ: `for` 112, `this` 47, `test` 48, `too` 38, `been` 9, `did` -13, `car` -19, `sex` -42.
 - Giữ tiếng Anh khi `score + ngữ cảnh > 0`.
 - Ngữ cảnh lấy từ từ rõ ngôn ngữ gần nhất. Từ có dấu là Việt; từ được giữ tiếng Anh hoặc sai chính tả tiếng Việt là Anh; từ không dấu hợp lệ (`toi`, `can`) không đổi ngữ cảnh.
@@ -128,7 +128,7 @@ void ldLoadOverrides(const Byte* data, int size);      // dữ liệu hỏng: b�
 void ldSaveOverrides(std::vector<Byte>& outData);
 ```
 
-Hằng số: `VIETNAMESE_CONTEXT = -40`, `NEUTRAL_CONTEXT = 0`, `ENGLISH_CONTEXT = 22`.
+Hằng số: `VIETNAMESE_CONTEXT = -40`, `NEUTRAL_CONTEXT = -12` (bản đầu của plan là 0; `bên`, `hải` ở đầu câu bị đổi thành `been`, `hair`), `ENGLISH_CONTEXT = 22`.
 
 - [ ] **Step 1: Viết test**
 
