@@ -2,8 +2,8 @@
 Vì một số lý do mà OpenTyping không thể đưa lêp Mac App Store được, nếu các bạn không yên tâm về file build chính thức từ tác giả, các bạn có thể tải mã nguồn về tự build lấy OpenTyping cho mình. 
 
 Yêu cầu:
-- macOS Monterey (12.0) trở lên.
-- XCode 10 trở lên.
+- macOS Ventura (13.0) trở lên.
+- Xcode 14 trở lên.
 
 Tải mã nguồn từ dự án OpenTyping trên GitHub về, mở dự án OpenTyping bằng cách vào:
 <img width="808" alt="Screen Shot 2022-06-01 at 13 34 39" src="https://user-images.githubusercontent.com/7700801/171342552-46c391a7-9160-4677-bb8a-9d8cececcfe6.png">

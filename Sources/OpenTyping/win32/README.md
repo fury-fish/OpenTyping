@@ -1,77 +1,34 @@
-# OpenTyping for Windows
-[![GitHub release](https://img.shields.io/github/v/release/fury-fish/OpenTyping.svg)](https://github.com/fury-fish/OpenTyping/releases/latest)
-- OpenTyping phiên bản cho Windows bắt đầu từ bản 1.5, có tất cả các tính năng của bản macOS.  
-- OpenTyping mặc định chạy ở chế độ `Administrator` để có thể dễ dàng gõ Tiếng Việt trong **game**. Mã nguồn đã được phát hành công khai dưới giấy phép **GPL** nên các bạn hoàn toàn yên tâm về tính minh bạch của chương trình, không keylog, không backdoor,...
-- OpenTyping for Windows hỗ trợ từ Windows Vista trở lên, Windows XP thì chưa có cơ hội để test, Windows 2000 trở về trước thì chắc chắn không thể hỗ trợ rồi.
-![Giao diện chính](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/win32_2.0_1.png "Main UI")
-
-
-
-## Tính năng
-Mặc định, OpenTyping cho phép gõ với chế độ bỏ dấu tự do, không cần phải bỏ dấu sau nguyên âm.
-* Hỗ trợ kiểu gõ:
-	* Telex
-	* VNI
-	* Simple Telex
-	* Có thể yêu cầu thêm kiểu gõ.
-* Hỗ trợ bảng mã:
-	* Unicode dựng sẵn
-	* TCVN3 (ABC)
-	* VNI Windows
-	* Unicode Tổ hợp
-	* Vietnamese locale CP 1258
-* Chính tả:
-	* Bật tắt kiểm tra chính tả
-	* Tự khôi phục phím với từ sai
-	* Cho phép chữ "z w j f" làm phụ âm đầu
-	* Tạm tắt chính tả bằng phím Ctrl
-	* Tạm tắt OpenTyping bằng phím Alt
-* Tùy chọn:
-	* Tự cấu hình phím tắt chuyển Anh - Việt
-	* Bỏ dấu kiểu mới (oà, uý) và kiểu cũ (òa úy)
-	* Sửa lỗi gợi ý trên thanh địa chỉ trình duyệt, Excel
-	* Hiện bảng điều khiển khi khởi động
-	* Hai loại biểu tượng trên system tray (đồng bộ với Win10)
-	* Khởi động cùng Windows.
-	* Chạy với chế độ Admin.
-	* Sửa lỗi trên các trình duyệt Chromium
-	* Hỗ trợ các ứng dụng metro trên Windows 10
-* Công cụ và tính năng nâng cao:
-	* Loại trừ ứng dụng thông minh
-	* Tự ghi nhớ bảng mã theo ứng dụng
-	* Viết Hoa chữ cái đầu câu
-	* Gõ nhanh (cc=ch, gg=gi, kk=kh, nn=ng, qq=qu, pp=ph, tt=th)
-	* Gõ tắt và công cụ soạn gõ tắt.
-	* Chuyển mã với nhiều tùy chọn.
-	* Gõ tắt phụ âm đầu: f->ph, j->gi, w->qu
-	* Gõ tắt phụ âm cuối: g->ng, h->nh, k->ch
+# OpenTyping cho Windows
+Bản Windows của [OpenTyping](../../../README.md), dùng chung lõi gõ và cùng bố cục cài đặt với bản macOS. Kiểu gõ, bảng mã và các tính năng chung xem ở [README chính](../../../README.md#tính-năng).
 
 ## Cài đặt
-- Vào [đây](https://github.com/fury-fish/OpenTyping/releases/latest) tải file `.zip` phiên bản mới nhất về máy, giải nén vào nơi bất kỳ.
-- Nhấp đúp vô `OpenTyping.exe` để chạy chương trình.
-- Lưu ý, khi chạy chương trình lần đầu, Windows sẽ mở một hộp thoại để hỏi bạn, bấm `yes` để đồng ý OpenTyping chạy với quyền `admin`
-- Xong rồi một biểu tượng chữ `V` sẽ hiện trên system tray, đúp click vô đó để mở bảng điều khiển, cấu hình những thứ bạn cần.
-- Xong.
-## Một số hình ảnh khác
-![Menu](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/win32_5.png "Menu")
-![Bảng gõ tắt](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/win32_2.png "Macro table")
-![Công cụ chuyển mã](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/win32_3.png "Convert tool")
+1. Tải file `OpenTyping…-Windows.zip` ở mục [Releases](https://github.com/fury-fish/OpenTyping/releases/latest) rồi giải nén vào nơi bất kỳ.
+2. Chạy `OpenTyping64.exe` (máy 64-bit) hoặc `OpenTyping32.exe` (máy 32-bit). Giữ `OpenTypingUpdate.exe` cùng thư mục để cập nhật được.
 
-## Thông tin
-- Dự án OpenTyping ra đời vào ngày 18/01/2019. OpenTyping được viết lại hoàn toàn mới bởi tác giả Mai Vũ Tuyên. Mục đích ra đời của OpenTyping là để khắc phục lỗi gạch chân khó chịu do cơ chế `preedit` gây ra trên hệ điều hành macOS
-- Phiên bản đầu tiên cho hệ điều hành macOS được phát hành trên Github vào ngày 01/02/2019  
-Trải qua nhiều lần cập nhật và phát triển, ngày 31/07/2019, OpenTyping cho macOS được mọi người biết đến qua trang tinhte.vn  
-- Với nhiều ý kiến đóng góp từ cộng đồng, OpenTyping cho macOS phát triển tới phiên bản 1.5 đã đầy đủ các tính năng của một bộ gõ chuẩn, tiện lợi.  
-- Ngày 19/09/2019 tác giả đã "port" OpenTyping cho hệ điều hành Windows, phát triển song song với phiên bản cho macOS.  
-- Phiên bản OpenTyping cho Linux vẫn đang âm thầm phát triển, vì Linux có hệ thống GUI phức tạp, API "lạ" nên đòi hỏi thời gian nhiều hơn cho việc phát triển.
+File chưa được ký số nên Windows SmartScreen có thể cảnh báo ở lần chạy đầu.
 
-## Mã nguồn
-- Mã nguồn cho Windows được build thành công với Microsoft Visual Studio 2017.
+## Sử dụng
+Biểu tượng OpenTyping nằm ở khay hệ thống, cạnh đồng hồ:
+- **Bấm một lần:** chuyển Việt/Anh.
+- **Bấm đúp:** mở cửa sổ cài đặt.
+- **Bấm chuột phải:** mở menu với kiểu gõ, bảng mã, bảng gõ tắt và công cụ chuyển mã.
+
+Phím chuyển Việt/Anh mặc định là `Alt + Z`. Để đổi, mở mục *Bộ gõ*, bấm vào ô *Phím chuyển* rồi gõ tổ hợp phím mới.
+
+## Tùy chọn riêng của Windows
+- **Chạy với quyền Admin:** bật khi cần gõ trong game hoặc ứng dụng chạy quyền Admin. Mặc định tắt.
+- **Sửa lỗi trên Chromium (beta):** cho Chrome, Edge, Brave. Cần bật *Sửa lỗi gợi ý*.
+- **Gửi chữ qua Clipboard:** chỉ bật với ứng dụng bị lỗi khi gõ. Nội dung đang sao chép sẽ bị thay.
+- **Hỗ trợ ứng dụng Metro.**
+- **Tạo biểu tượng trên Desktop.**
+
+## Build
+Cần Visual Studio 2022 với bộ công cụ C++ (v143) và Windows SDK. Mở `OpenTyping/OpenTyping.sln`, chọn `Release` và `x64` hoặc `x86`, rồi build.
+
+Test phần ghi phím chuyển không cần Windows, chỉ cần `clang++`:
+```sh
+sh Sources/OpenTyping/win32/tests/run.sh
+```
+
 ## Giấy phép
-OpenTyping for Windows được phát hành dưới giấy phép GPL, điều này nghĩa là bạn hoàn toàn có thể tự do tải mã nguồn về chỉnh sửa, cải tiến theo mục đích của bạn. Nếu bạn tái phân phối bản cải tiến của bạn, bạn **phải** công bố mã nguồn và credit OpenTyping bản gốc.
-
-## Một điều nữa
-Đừng quên ủng hộ tác giả bằng cách mua ly cafe cho tác giả tỉnh ngủ nhé: [Gửi cafe](https://paypal.me/tuyenmai)  
-Hoặc trực tiếp qua ví momo:   
-![Donate by momo](https://tuyenvm.github.io/images/momo.png "Momo").   
-Cảm ơn các bạn.
+Phát hành dưới giấy phép [GPL v3](../../../LICENSE). Bản gốc: [OpenKey](https://github.com/tuyenvm/OpenKey) © 2019 Mai Vũ Tuyên. Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và ghi rõ bản gốc là OpenKey.

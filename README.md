@@ -1,88 +1,84 @@
-
 # OpenTyping
-OpenTyping là bản sửa đổi (từ tháng 12/2026) của [OpenKey](https://github.com/tuyenvm/OpenKey) do Tuyên Mai phát triển.
-### [Download bản mới nhất](https://github.com/fury-fish/OpenTyping/releases)
-[![GitHub release](https://img.shields.io/github/v/release/fury-fish/OpenTyping.svg)](https://github.com/fury-fish/OpenTyping/releases/latest)
+Bộ gõ tiếng Việt nguồn mở, miễn phí cho macOS và Windows.
 
-### Open source Vietnamese Input App for macOS - Bộ gõ tiếng Việt nguồn mở cho macOS.
-Bộ gõ tiếng Việt mới cho macOS, sử dụng kỹ thuật `Backspace`. Loại bỏ lỗi gạch chân khó chịu ở bộ gõ mặc định. Hoàn toàn miễn phí và là nguồn mở, luôn cập nhật và phát triển. Cần macOS 13 trở lên.
+OpenTyping là bản sửa đổi (từ tháng 12/2026) của [OpenKey](https://github.com/tuyenvm/OpenKey) do Mai Vũ Tuyên phát triển.
 
-### Mã nguồn của ứng dụng được mở công khai, minh bạch dưới giấy phép GPL. Điều này nghĩa là bạn hoàn toàn có thể tải mã nguồn về tự build, cải tiến theo mục đích của bạn. Nếu bạn tái phân phối bản cải tiến của bạn, thì nó cũng phải là mã nguồn mở và thông báo bản gốc là OpenKey.
+![Cửa sổ cài đặt trên macOS](docs/images/macos-settings.png)
 
-### Lưu ý, khi sử dụng OpenTyping, bạn nên tắt hẳn bộ gõ khác vì 2 chương trình bộ gõ sẽ xung đột nhau, dẫn đến thao tác không chính xác.
+- Dùng kỹ thuật `Backspace` nên không có gạch chân dưới chữ đang gõ.
+- Tự nhận diện từ tiếng Anh khi đang gõ tiếng Việt.
+- Cửa sổ cài đặt gọn, tự theo chế độ sáng/tối của máy.
 
-![Giao diện](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-main-control.png "Main UI")
-![Giao diện](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-main-control-2.png "Main UI")
-![Giao diện](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-main-control-3.png "Main UI")
-![Menu](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-small-control.png "Menu bar")
-![Gõ tắt](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-macro.png "Macro")
-![Chuyển mã](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-convert-tool.png "ConvertTool")
+| | Yêu cầu | Tài liệu |
+|---|---|---|
+| macOS | macOS 13 trở lên | [Cách build](macOS_Build.md) |
+| Windows | Windows 10 hoặc 11 | [OpenTyping cho Windows](Sources/OpenTyping/win32/README.md) |
 
-## Hỗ trợ kiểu gõ
-- Telex
-- VNI
-- Simple Telex
+## Cài đặt
+Tải bản mới nhất ở mục [Releases](https://github.com/fury-fish/OpenTyping/releases/latest).
 
-## Bảng mã thông dụng:
-- Unicode (Unicode dựng sẵn).
-- TCVN3 (ABC).
-- VNI Windows.
-- Unicode Compound (Unicode tổ hợp).
-- Vietnamese Locale CP 1258.
-- ...
+**macOS**
+1. Tải file `OpenTyping…-macOS.dmg`, mở ra rồi kéo `OpenTyping.app` vào thư mục `Applications`.
+2. Mở ứng dụng. Bản này chưa được Apple xác nhận (notarize) nên macOS sẽ chặn lần đầu: vào *System Settings → Privacy & Security*, kéo xuống và bấm *Open Anyway*.
+3. Vào *System Settings → Privacy & Security → Accessibility* và bật `OpenTyping`. Giữ quyền này bật khi đang dùng. Sau khi cập nhật bản mới, có thể phải tắt rồi bật lại quyền này.
 
-## Tính năng:
-- **Modern orthography** (On/Off) - Đặt dấu oà, uý thay vì òa, úy.
-- **Quick Telex** (On/Off) - Gõ nhanh (cc=ch, gg=gi, kk=kh, nn=ng, qq=qu, pp=ph, tt=th).
-- **Grammar check** (On/Off) - Kiểm tra ngữ pháp.
-- **Spelling check** (On/Off) - Kiểm tra chính tả.
-- **Restore key if invalid word** (on/off) - Phục hồi phím với từ sai.
-- **Run on startup** (On/Off) - Chạy cùng macOS.
-- **Gray menu bar icon** (On/Off) - Biểu tượng xám trên thanh menu phù hợp với chế độ Dark mode.
-- **Switch input mode by shortcut key** - Đổi chế độ gõ bằng phím tắt tùy chọn.
-- **Autocorrect fixed** (On/Off) - Sửa lỗi autocorrect trên trình duyệt như Chrome, Safari, Firefox, Microsoft Excel.
-- **Underline issue fixed on macOS** (On/Off) - Sửa lỗi gạch chân trên macOS.
-- **Tạm tắt kiểm tra chính tả bằng phím Ctrl** (On/Off) (Bản 1.5 về sau).
-- **Tạm tắt OpenTyping bằng phím Cmd/Alt** (On/Off) (Bản 2.0.1 về sau).
-- **Cho phép dùng f z w j làm phụ âm đầu** (On/Off) (Bản 1.5 về sau).
-- **Gõ tắt phụ âm đầu: f->ph, j->gi, w->qu** (On/Off) (Bản 1.6 về sau).
-- **Gõ tắt phụ âm cuối: g->ng, h->nh, k->ch** (On/Off) (Bản 1.6 về sau).
-- **Hiện biểu tượng trên thanh Dock** (On/Off) (Bản 2.0.1 về sau). Bấm vào icon trên thanh Dock sẽ mở nhanh Bảng điều khiển.
-- **Tự nhận diện tiếng Anh/Việt** (On/Off) - Giữ nguyên từ tiếng Anh khi đang gõ tiếng Việt kiểu Telex (`test` không thành `tét`). Chạm phím ⌥ (macOS) hoặc Ctrl phải (Windows) để đổi lại từ vừa gõ, OpenTyping sẽ nhớ cho lần sau.
-- **Macro** - Tính năng gõ tắt vô cùng tiện lợi. Gõ tắt của macOS chỉ hỗ trợ 20 ký tự, còn OpenTyping không giới hạn ký tự.
-- **Chuyển chế độ thông minh:** (On/Off) (Bản 1.2 về sau) - Bạn đang dùng chế độ gõ Tiếng Việt trên ứng dụng A, bạn chuyển qua ứng dụng B trước đó bạn dùng chế độ gõ Tiếng Anh, OpenTyping sẽ tự động chuyển qua chế độ gõ Tiếng Anh cho bạn, khi bạn quay lại ứng dụng A, OpenTyping tất nhiên sẽ chuyển lại chế độ gõ tiếng Việt, rất cơ động.
-- **Viết Hoa chữ cái đầu câu** (On/Off) (Bản 1.2 về sau) - Khi gõ văn bản dài, đôi khi bạn quên ghi hoa chữ cái đầu câu khi kết thúc một câu hoặc khi xuống hàng, tính năng này sẽ tự ghi hoa chữ cái đầu câu cho bạn, thật tuyệt vời.
-- **Chế độ “Gửi từng phím”:** (On/Off) (Bản 1.1 về sau) mặc định dùng kỹ thuật mới gửi dữ liệu 1 lần thay vì gửi nhiều lần cho chuỗi ký tự, nên nếu có ứng dụng nào không tương thích, hãy bật tính năng này lên, mặc định thì nên tắt vì kỹ thuật mới sẽ chạy nhanh hơn.
-- **Cập nhật tự động:** (Bản 1.3 về sau) tính năng hỗ trợ cập nhật phiên bản OpenTyping mới nhất mỗi khi mở OpenTyping hoặc tự check trong phần mục Giới thiệu.
-- **Công cụ chuyển mã:** (Bản 1.4 về sau) hỗ trợ chuyển mã qua lại văn bản, thích hợp cho việc chuyển đổi văn bản cũ viết bằng VNI, TCVN3 qua Unicode,... Hỗ trợ cấu hình phím tắt chuyển mã nhanh, bảng cấu hình tùy chọn chuyển mã.
-- **Tự ghi nhớ bảng mã theo ứng dụng:** (Bản 2.0.1 về sau) Phù hợp cho các bạn dùng Photoshop, CAD,... với các bảng mã VNI, TCVN3. OpenTyping tự ghi nhớ ứng dụng nào dùng bảng mã nào để lần sau sử dụng Photoshop, CAD,... OpenTyping có thể tự chuyển sang bảng mã đó.
-- ...
+**Windows**
+- Tải file `OpenTyping…-Windows.zip` rồi xem [hướng dẫn cho Windows](Sources/OpenTyping/win32/README.md#cài-đặt).
 
+**Lưu ý:** hãy tắt các bộ gõ khác (kể cả OpenKey) khi dùng OpenTyping. Hai bộ gõ chạy cùng lúc sẽ làm sai chữ.
 
-[Changelog](https://github.com/fury-fish/OpenTyping/blob/main/CHANGELOG.md)
+## Kiểu gõ và bảng mã
+- **Kiểu gõ:** Telex, VNI, Simple Telex 1, Simple Telex 2.
+- **Bảng mã:** Unicode dựng sẵn, TCVN3 (ABC), VNI Windows, Unicode tổ hợp, Vietnamese Locale CP 1258.
 
-## Cài đặt:
-**Cài đặt thủ công:**  
-Tải bản OpenTyping mới nhất từ [đây](https://github.com/fury-fish/OpenTyping/releases/latest), mở file `dmg` ra rồi kéo thả `OpenTyping.app` vào thư mục `Application`.
+## Tính năng
+Các mục dưới đây xếp theo đúng thứ tự trong cửa sổ cài đặt.
 
-## Note - Lưu ý:
-OpenTyping cần cấp quyền, vào *System Preferences -> Security & Privacy -> Accessibility*, kích hoạt `OpenTyping.app`. **Không tắt nó khi đang dùng OpenTyping**.
-![Guide](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-guide.png "Accessibility").
+**Bộ gõ**
+- **Phím chuyển Việt/Anh:** bấm vào ô rồi gõ tổ hợp phím bạn muốn. Có thể kêu beep khi chuyển.
+- **Tự nhận diện tiếng Anh/Việt:** giữ nguyên từ tiếng Anh khi gõ Telex (`test` không thành `tét`). Chạm ⌥ (macOS) hoặc Ctrl phải (Windows) để đổi lại từ vừa gõ, OpenTyping sẽ nhớ cho lần sau.
+- **Nhớ chế độ gõ theo ứng dụng:** mỗi ứng dụng tự trở về tiếng Việt hoặc tiếng Anh như lần dùng trước.
 
-## Tác giả
-- Mai Vũ Tuyên.
-- Mọi góp ý, gửi cho mình qua maivutuyen.91@gmail.com  
-- Fanpage: [https://www.facebook.com/OpenKeyVN](https://www.facebook.com/OpenKeyVN)
+**Chính tả**
+- **Kiểm tra chính tả:** hạn chế bỏ dấu sai trên từ không phải tiếng Việt, và tự khôi phục phím với từ sai.
+- Cho phép z, w, j, f làm phụ âm đầu.
+- Tạm tắt kiểm tra chính tả bằng phím Ctrl, cho các từ như Đắk Lắk, Krông.
+- Đặt dấu oà, uý thay vì òa, úy.
+- Viết hoa chữ cái đầu câu.
 
-## Liên kết
-- [OpenTyping cho Windows, xem chi tiết tại đây](https://github.com/fury-fish/OpenTyping/tree/main/Sources/OpenTyping/win32)
-- [OpenTyping cho Linux (đang phát triển)](https://github.com/fury-fish/OpenTyping/tree/main/Sources/OpenTyping/linux)
+**Gõ tắt**
+- **Bảng gõ tắt:** tự đặt từ gõ tắt, dùng được cả khi gõ tiếng Anh, tự viết hoa theo từ gõ tắt.
+- **Gõ nhanh phụ âm đôi:** cc→ch, gg→gi, kk→kh, nn→ng, qq→qu, pp→ph, tt→th.
+- **Gõ nhanh phụ âm đầu:** f→ph, j→gi, w→qu.
+- **Gõ nhanh phụ âm cuối:** g→ng, h→nh, k→ch.
+
+**Hệ thống**
+- Khởi động cùng máy, kiểm tra bản mới khi khởi động, biểu tượng đơn sắc.
+
+**Nâng cao**
+- Sửa lỗi gợi ý trên thanh địa chỉ trình duyệt và Excel.
+- **Nhớ bảng mã theo ứng dụng:** hợp với Photoshop, CAD… khi còn dùng VNI hoặc TCVN3.
+- Tắt tiếng Việt khi bàn phím hệ thống khác tiếng Anh.
+- Tạm tắt OpenTyping bằng phím ⌘ (macOS) hoặc Alt (Windows) cho tới khi gõ từ mới.
+
+**Công cụ chuyển mã** (mở từ menu): chuyển văn bản cũ viết bằng VNI, TCVN3… sang Unicode và ngược lại, có thể đặt phím tắt để chuyển nhanh nội dung trong Clipboard.
+
+## Phát triển
+- `main` là nhánh chính để build và chạy. `master` giữ nguyên theo OpenKey gốc để lấy cập nhật.
+- `Sources/OpenTyping/engine` là lõi gõ dùng chung, `macOS` và `win32` là phần riêng của từng hệ điều hành. [Bản Linux](Sources/OpenTyping/linux/README.md) chưa có.
+
+Chạy test (trên macOS, cần Xcode):
+```sh
+sh Sources/OpenTyping/engine/tests/run.sh
+sh Sources/OpenTyping/macOS/tests/run.sh
+sh Sources/OpenTyping/win32/tests/run.sh
+```
+
+[Lịch sử thay đổi của OpenKey](CHANGELOG.md)
+
+## Giấy phép
+OpenTyping phát hành dưới giấy phép [GPL v3](LICENSE). Bạn có thể tải mã nguồn về build và sửa theo ý mình. Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và ghi rõ bản gốc là OpenKey.
+
+## Ghi công
+- Bản gốc: [OpenKey](https://github.com/tuyenvm/OpenKey) © 2019 Mai Vũ Tuyên. Bạn có thể [ủng hộ tác giả OpenKey](https://tuyenvm.github.io/donate.html).
 - Dữ liệu tần suất từ Anh/Việt: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, giấy phép CC-BY-SA 4.0.
-## Một điều nhỏ nhoi
-Đừng quên ủng hộ tác giả bằng cách mua ly cafe cho tác giả tỉnh ngủ nhé:  
-[Buy me a coffee ^^](https://tuyenvm.github.io/donate.html)  
-[Redbull cũng được ^^](https://paypal.me/tuyenmai)  
-Hoặc trực tiếp qua ví momo:   
-![Donate by momo](https://tuyenvm.github.io/images/momo.png "Momo").   
-
-Cảm ơn các bạn rất nhiều.
