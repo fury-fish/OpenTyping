@@ -165,7 +165,6 @@
     <ClInclude Include="..\..\..\engine\platforms\win32.h" />
     <ClInclude Include="..\..\..\engine\SmartSwitchKey.h" />
     <ClInclude Include="..\..\..\engine\Vietnamese.h" />
-    <ClInclude Include="AboutDialog.h" />
     <ClInclude Include="AppDelegate.h" />
     <ClInclude Include="BaseDialog.h" />
     <ClInclude Include="ConvertToolDialog.h" />
@@ -174,7 +173,9 @@
     <ClInclude Include="OpenTypingHelper.h" />
     <ClInclude Include="OpenTypingManager.h" />
     <ClInclude Include="Resource.h" />
+    <ClInclude Include="SettingsTheme.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="SwitchKey.h" />
     <ClInclude Include="SystemTrayHelper.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
@@ -186,7 +187,6 @@
     <ClCompile Include="..\..\..\engine\Macro.cpp" />
     <ClCompile Include="..\..\..\engine\SmartSwitchKey.cpp" />
     <ClCompile Include="..\..\..\engine\Vietnamese.cpp" />
-    <ClCompile Include="AboutDialog.cpp" />
     <ClCompile Include="AppDelegate.cpp" />
     <ClCompile Include="BaseDialog.cpp" />
     <ClCompile Include="ConvertToolDialog.cpp" />
@@ -196,6 +196,7 @@
     <ClCompile Include="OpenTyping.cpp" />
     <ClCompile Include="OpenTypingHelper.cpp" />
     <ClCompile Include="OpenTypingManager.cpp" />
+    <ClCompile Include="SettingsTheme.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -208,8 +209,6 @@
     <ResourceCompile Include="OpenTyping.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="DefaultButton.ico" />
-    <Image Include="ExitButton.ico" />
     <Image Include="icon.ico" />
     <Image Include="OKButton.ico" />
     <Image Include="StartConvert.ico" />

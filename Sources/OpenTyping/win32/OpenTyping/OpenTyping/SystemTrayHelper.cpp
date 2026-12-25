@@ -25,6 +25,7 @@ redistribute your new version, it MUST be open source.
 #define POPUP_TELEX 910
 #define POPUP_VNI 911
 #define POPUP_SIMPLE_TELEX 912
+#define POPUP_SIMPLE_TELEX_2 913
 
 #define POPUP_UNICODE 930
 #define POPUP_TCVN3 931
@@ -47,29 +48,30 @@ redistribute your new version, it MUST be open source.
 											menuData[COMMAND]);
 
 static HMENU popupMenu;
-//static HMENU menuInputType;
+static HMENU menuInputType;
 static HMENU otherCode;
 
 static NOTIFYICONDATA nid;
 
 map<UINT, LPCTSTR> menuData = {
 	{POPUP_VIET_ON_OFF, _T("Bật Tiếng Việt")},
-	{POPUP_SPELLING, _T("Bật kiểm tra chính tả")},
-	{POPUP_SMART_SWITCH, _T("Bật loại trừ ứng dụng thông minh")},
-	{POPUP_USE_MACRO, _T("Bật gõ tắt")},
-	{POPUP_TELEX, _T("Kiểu gõ Telex")},
-	{POPUP_VNI, _T("Kiểu gõ VNI")},
-	{POPUP_SIMPLE_TELEX, _T("Kiểu gõ Simple Telex")},
+	{POPUP_SPELLING, _T("Kiểm tra chính tả")},
+	{POPUP_SMART_SWITCH, _T("Nhớ chế độ gõ theo ứng dụng")},
+	{POPUP_USE_MACRO, _T("Cho phép gõ tắt")},
+	{POPUP_TELEX, _T("Telex")},
+	{POPUP_VNI, _T("VNI")},
+	{POPUP_SIMPLE_TELEX, _T("Simple Telex 1")},
+	{POPUP_SIMPLE_TELEX_2, _T("Simple Telex 2")},
 	{POPUP_UNICODE, _T("Unicode dựng sẵn")},
 	{POPUP_TCVN3, _T("TCVN3 (ABC)")},
 	{POPUP_VNI_WINDOWS, _T("VNI Windows")},
 	{POPUP_UNICODE_COMPOUND, _T("Unicode tổ hợp")},
-	{POPUP_VN_LOCALE_1258, _T("Vietnamese locale CP 1258")},
+	{POPUP_VN_LOCALE_1258, _T("Vietnamese Locale CP 1258")},
 	{POPUP_CONVERT_TOOL, _T("Công cụ chuyển mã...")},
 	{POPUP_QUICK_CONVERT, _T("Chuyển mã nhanh")},
-	{POPUP_MACRO_TABLE, _T("Cấu hình gõ tắt...")},
+	{POPUP_MACRO_TABLE, _T("Gõ tắt...")},
 	{POPUP_CONTROL_PANEL, _T("Bảng điều khiển...")},
-	{POPUP_ABOUT_OPENTYPING, _T("Giới thiệu OpenTyping")},
+	{POPUP_ABOUT_OPENTYPING, _T("Giới thiệu")},
 	{POPUP_OPENTYPING_EXIT, _T("Thoát")},
 };
 
@@ -79,6 +81,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 	switch (message) {
 	case WM_CREATE:
 		taskbarCreated = RegisterWindowMessage(_T("TaskbarCreated"));
+		break;
+	case WM_UPDATE_CHECKED: {
+		const string newVersion = *(string*)lParam;
+		delete (string*)lParam;
+		AppDelegate::getInstance()->onUpdateChecked((UpdateStatus)LOWORD(wParam), newVersion, HIWORD(wParam) != 0);
+		break;
+	}
+	case WM_QUICK_CONVERT:
+		AppDelegate::getInstance()->onQuickConvert();
 		break;
 	case WM_USER+2019:
 		AppDelegate::getInstance()->onControlPanel();
@@ -133,6 +144,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 				break;
 			case POPUP_SIMPLE_TELEX:
 				AppDelegate::getInstance()->onInputType(2);
+				break;
+			case POPUP_SIMPLE_TELEX_2:
+				AppDelegate::getInstance()->onInputType(3);
 				break;
 			case POPUP_UNICODE:
 				AppDelegate::getInstance()->onTableCode(0);
@@ -201,40 +215,41 @@ HWND SystemTrayHelper::createFakeWindow(const HINSTANCE & hIns) {
 
 void SystemTrayHelper::createPopupMenu() {
 	popupMenu = CreatePopupMenu();
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_VIET_ON_OFF, menuData[POPUP_VIET_ON_OFF]);
-	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_SPELLING, menuData[POPUP_SPELLING]);
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_SMART_SWITCH, menuData[POPUP_SMART_SWITCH]);
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_USE_MACRO, menuData[POPUP_USE_MACRO]);
-	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_MACRO_TABLE, menuData[POPUP_MACRO_TABLE]);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_CONVERT_TOOL, menuData[POPUP_CONVERT_TOOL]);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_QUICK_CONVERT, menuData[POPUP_QUICK_CONVERT]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_VIET_ON_OFF, menuData[POPUP_VIET_ON_OFF]);
 	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
 
-	//menuInputType = CreatePopupMenu();
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_TELEX, menuData[POPUP_TELEX]);
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_VNI, menuData[POPUP_VNI]);
-	AppendMenu(popupMenu, MF_CHECKED, POPUP_SIMPLE_TELEX, menuData[POPUP_SIMPLE_TELEX]);
-
-	//AppendMenu(popupMenu, MF_POPUP, (UINT_PTR)menuInputType, _T("Kiểu gõ"));
+	menuInputType = CreatePopupMenu();
+	AppendMenu(menuInputType, MF_STRING, POPUP_TELEX, menuData[POPUP_TELEX]);
+	AppendMenu(menuInputType, MF_STRING, POPUP_VNI, menuData[POPUP_VNI]);
+	AppendMenu(menuInputType, MF_STRING, POPUP_SIMPLE_TELEX, menuData[POPUP_SIMPLE_TELEX]);
+	AppendMenu(menuInputType, MF_STRING, POPUP_SIMPLE_TELEX_2, menuData[POPUP_SIMPLE_TELEX_2]);
+	AppendMenu(popupMenu, MF_POPUP, (UINT_PTR)menuInputType, _T("Kiểu gõ"));
 	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
 
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_UNICODE, menuData[POPUP_UNICODE]);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_TCVN3, menuData[POPUP_TCVN3]);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_VNI_WINDOWS, menuData[POPUP_VNI_WINDOWS]);
-
+	AppendMenu(popupMenu, MF_STRING, POPUP_UNICODE, menuData[POPUP_UNICODE]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_TCVN3, menuData[POPUP_TCVN3]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_VNI_WINDOWS, menuData[POPUP_VNI_WINDOWS]);
 	otherCode = CreatePopupMenu();
-	AppendMenu(otherCode, MF_CHECKED, POPUP_UNICODE_COMPOUND, menuData[POPUP_UNICODE_COMPOUND]);
-	AppendMenu(otherCode, MF_CHECKED, POPUP_VN_LOCALE_1258, menuData[POPUP_VN_LOCALE_1258]);
+	AppendMenu(otherCode, MF_STRING, POPUP_UNICODE_COMPOUND, menuData[POPUP_UNICODE_COMPOUND]);
+	AppendMenu(otherCode, MF_STRING, POPUP_VN_LOCALE_1258, menuData[POPUP_VN_LOCALE_1258]);
 	AppendMenu(popupMenu, MF_POPUP, (UINT_PTR)otherCode, _T("Bảng mã khác"));
+	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
 
+	AppendMenu(popupMenu, MF_STRING, POPUP_SPELLING, menuData[POPUP_SPELLING]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_SMART_SWITCH, menuData[POPUP_SMART_SWITCH]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_USE_MACRO, menuData[POPUP_USE_MACRO]);
+	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
+
+	AppendMenu(popupMenu, MF_STRING, POPUP_CONVERT_TOOL, menuData[POPUP_CONVERT_TOOL]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_QUICK_CONVERT, menuData[POPUP_QUICK_CONVERT]);
 	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
 
 	AppendMenu(popupMenu, MF_STRING, POPUP_CONTROL_PANEL, menuData[POPUP_CONTROL_PANEL]);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_ABOUT_OPENTYPING, menuData[POPUP_ABOUT_OPENTYPING]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_MACRO_TABLE, menuData[POPUP_MACRO_TABLE]);
+	AppendMenu(popupMenu, MF_STRING, POPUP_ABOUT_OPENTYPING, menuData[POPUP_ABOUT_OPENTYPING]);
 	AppendMenu(popupMenu, MF_SEPARATOR, 0, 0);
-	AppendMenu(popupMenu, MF_UNCHECKED, POPUP_OPENTYPING_EXIT, menuData[POPUP_OPENTYPING_EXIT]);
+
+	AppendMenu(popupMenu, MF_STRING, POPUP_OPENTYPING_EXIT, menuData[POPUP_OPENTYPING_EXIT]);
 
 	SetMenuDefaultItem(popupMenu, POPUP_CONTROL_PANEL, false);
 }
@@ -260,9 +275,10 @@ void SystemTrayHelper::updateData() {
 	MODIFY_MENU(popupMenu, POPUP_SPELLING, vCheckSpelling);
 	MODIFY_MENU(popupMenu, POPUP_SMART_SWITCH, vUseSmartSwitchKey);
 	MODIFY_MENU(popupMenu, POPUP_USE_MACRO, vUseMacro);
-	MODIFY_MENU(popupMenu, POPUP_TELEX, vInputType == 0);
-	MODIFY_MENU(popupMenu, POPUP_VNI, vInputType == 1);
-	MODIFY_MENU(popupMenu, POPUP_SIMPLE_TELEX, vInputType == 2);
+	MODIFY_MENU(menuInputType, POPUP_TELEX, vInputType == 0);
+	MODIFY_MENU(menuInputType, POPUP_VNI, vInputType == 1);
+	MODIFY_MENU(menuInputType, POPUP_SIMPLE_TELEX, vInputType == 2);
+	MODIFY_MENU(menuInputType, POPUP_SIMPLE_TELEX_2, vInputType == 3);
 	MODIFY_MENU(popupMenu, POPUP_UNICODE, vCodeTable == 0);
 	MODIFY_MENU(popupMenu, POPUP_TCVN3, vCodeTable == 1);
 	MODIFY_MENU(popupMenu, POPUP_VNI_WINDOWS, vCodeTable == 2);
@@ -363,4 +379,12 @@ void SystemTrayHelper::createSystemTrayIcon(const HINSTANCE& hIns) {
 
 void SystemTrayHelper::removeSystemTray() {
 	Shell_NotifyIcon(NIM_DELETE, &nid);
+}
+
+HWND SystemTrayHelper::getWindow() {
+	return nid.hWnd;
+}
+
+void SystemTrayHelper::postQuickConvert() {
+	PostMessage(nid.hWnd, WM_QUICK_CONVERT, 0, 0);
 }

@@ -14,6 +14,9 @@ redistribute your new version, it MUST be open source.
 #pragma once
 #include "stdafx.h"
 
+#define WM_UPDATE_CHECKED (WM_USER + 2020) //wParam: UpdateStatus, is silent; lParam: string* of the new version
+#define WM_QUICK_CONVERT (WM_USER + 2021)
+
 class SystemTrayHelper {
 private:
 	static void CALLBACK WaitToCreateFakeWindow(HWND hwnd, UINT uMsg, UINT timerId, DWORD dwTime);
@@ -25,5 +28,7 @@ public:
 	static void createSystemTrayIcon(const HINSTANCE& hIns);
 	static void updateData();
 	static void removeSystemTray();
+	static HWND getWindow();
+	static void postQuickConvert();
 };
 

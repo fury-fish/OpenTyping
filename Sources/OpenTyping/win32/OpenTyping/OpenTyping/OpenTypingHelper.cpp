@@ -1,4 +1,4 @@
-/*----------------------------------------------------------
+﻿/*----------------------------------------------------------
 OpenTyping - The Cross platform Open source Vietnamese Keyboard application.
 
 Copyright (C) 2019 Mai Vu Tuyen
@@ -14,6 +14,7 @@ redistribute your new version, it MUST be open source.
 #include "OpenTypingHelper.h"
 #include <stdarg.h>
 #include <Urlmon.h>
+#include <Shlobj.h>
 #include <fstream>
 #include <sstream>
 
@@ -25,8 +26,6 @@ static BYTE* _regData = 0;
 static LPCTSTR sk = TEXT("SOFTWARE\\TuyenMai\\OpenTyping");
 static HKEY hKey;
 static LPCTSTR _runOnStartupKeyPath = _T("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-static TCHAR _executePath[MAX_PATH];
-static bool _hasGetPath = false;
 
 static DWORD _cacheProcessId = 0, _tempProcessId = 0;
 static HWND _tempWnd;
@@ -91,34 +90,30 @@ BYTE * OpenTypingHelper::getRegBinary(LPCTSTR key, DWORD& outSize) {
 	return _regData;
 }
 
-void OpenTypingHelper::registerRunOnStartup(const int& val) {
-	if (val) {
-		if (vRunAsAdmin) {
-			string path = wideStringToUtf8(getFullPath());
-			char buff[MAX_PATH];
-			sprintf_s(buff, "schtasks /create /sc onlogon /tn OpenTyping /rl highest /tr \"%s\" /f", path.c_str());
-			WinExec(buff, SW_HIDE);
-		} else {
-			RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
-			wstring path = getFullPath();
-			RegSetValueEx(hKey, _T("OpenTyping"), 0, REG_SZ, (byte*)path.c_str(), ((DWORD)path.size() + 1) * sizeof(TCHAR));
-			RegCloseKey(hKey);
-		}
-	} else {
-		RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, NULL, KEY_ALL_ACCESS, &hKey);
-		RegDeleteValue(hKey, _T("OpenTyping"));
-		RegCloseKey(hKey);
-		WinExec("schtasks /delete  /tn OpenTyping /f", SW_HIDE);
-	}
+static void runSchtasks(const wstring& arguments) {
+	ShellExecute(NULL, NULL, _T("schtasks.exe"), arguments.c_str(), NULL, SW_HIDE);
 }
 
-LPTSTR OpenTypingHelper::getExecutePath() {
-	if (!_hasGetPath) {
-		HMODULE hModule = GetModuleHandleW(NULL);
-		GetModuleFileNameW(hModule, _executePath, MAX_PATH);
-		_hasGetPath = true;
+void OpenTypingHelper::registerRunOnStartup(const int& val) {
+	const bool useTask = val && vRunAsAdmin && IsUserAnAdmin(); //only an admin may create it
+	HKEY runKey;
+	if (RegOpenKeyEx(HKEY_CURRENT_USER, _runOnStartupKeyPath, 0, KEY_SET_VALUE, &runKey) == ERROR_SUCCESS) {
+		if (val && !useTask) {
+			const wstring command = L"\"" + getFullPath() + L"\"";
+			RegSetValueEx(runKey, _T("OpenTyping"), 0, REG_SZ, (const BYTE*)command.c_str(), (DWORD)(command.size() + 1) * sizeof(TCHAR));
+		} else {
+			RegDeleteValue(runKey, _T("OpenTyping"));
+		}
+		RegCloseKey(runKey);
 	}
-	return _executePath;
+	if (useTask)
+		runSchtasks(L"/create /sc onlogon /tn OpenTyping /rl highest /tr \"\\\"" + getFullPath() + L"\\\"\" /f");
+	else if (!val)
+		runSchtasks(L"/delete /tn OpenTyping /f");
+}
+
+bool OpenTypingHelper::restartAsAdmin() {
+	return (INT_PTR)ShellExecute(NULL, _T("runas"), getFullPath().c_str(), RESTART_ARGUMENT, NULL, SW_SHOWNORMAL) > 32;
 }
 
 string& OpenTypingHelper::getFrontMostAppExecuteName() {
@@ -128,14 +123,19 @@ string& OpenTypingHelper::getFrontMostAppExecuteName() {
 		return _exeNameUtf8;
 	}
 	_cacheProcessId = _tempProcessId;
-	_proc = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, _tempProcessId);
-	GetProcessImageFileName((HMODULE)_proc, _exePath, 1024);
-	CloseHandle(_proc);
-	
-	if (wcscmp(_exePath, _T("")) == 0) {
-		return _unknownProgram;
+	_exePath[0] = 0;
+	_proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, _tempProcessId); //also works for apps running as admin
+	if (_proc) {
+		GetProcessImageFileName(_proc, _exePath, 1024);
+		CloseHandle(_proc);
 	}
-	_exeName = _tcsrchr(_exePath, '\\') + 1;
+	
+	_exeName = _tcsrchr(_exePath, '\\');
+	if (!_exeName) {
+		_exeNameUtf8 = _unknownProgram;
+		return _exeNameUtf8;
+	}
+	++_exeName;
 	if (wcscmp(_exeName, _T("OpenTyping64.exe")) == 0 ||
 		wcscmp(_exeName, _T("OpenTyping32.exe")) == 0 || 
 		wcscmp(_exeName, _T("explorer.exe")) == 0) {
@@ -163,97 +163,62 @@ wstring OpenTypingHelper::getFullPath() {
 	return rs;
 }
 
-wstring OpenTypingHelper::getClipboardText(const int& type) {
-	// Try opening the clipboard
-	if (!OpenClipboard(nullptr)) {
-		return _T("");
-	}
-
-	// Get handle of clipboard object for ANSI text
-	HANDLE hData = GetClipboardData(type);
-	if (hData == nullptr) {
-		return _T("");
-	}
-
-	// Lock the handle to get the actual text pointer
-	wchar_t * pszText = static_cast<wchar_t*>(GlobalLock(hData));
-	if (pszText == nullptr) {
-		return _T("");
-	}
-
-	// Save text in a string class instance
-	wstring text(pszText);
-	
-	// Release the lock
-	GlobalUnlock(hData);
-
-	// Release the clipboard
-	CloseClipboard();
-	
-	return text;
+static void setClipboardFormat(const int& type, const void* data, const size_t& bytes) {
+	HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, bytes);
+	if (!hMem)
+		return;
+	memcpy(GlobalLock(hMem), data, bytes);
+	GlobalUnlock(hMem);
+	if (!SetClipboardData(type, hMem)) //the clipboard owns it only when this works
+		GlobalFree(hMem);
 }
 
 void OpenTypingHelper::setClipboardText(LPCTSTR data, const int & len, const int& type) {
-	HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, len * sizeof(WCHAR));
-	memcpy(GlobalLock(hMem), data, len * sizeof(WCHAR));
-	GlobalUnlock(hMem);
-	OpenClipboard(0);
+	if (!OpenClipboard(0))
+		return;
 	EmptyClipboard();
-	SetClipboardData(type, hMem);
+	setClipboardFormat(type, data, len * sizeof(WCHAR));
 	CloseClipboard();
 }
 
 bool OpenTypingHelper::quickConvert() {
 	//read data from clipboard
-	//support Unicode raw string, Rich Text Format and HTML
+	//support Unicode raw string and HTML
 
 	if (!OpenClipboard(nullptr)) {
 		return false;
 	}
 
-	string dataHTML, dataRTF;
+	string dataHTML;
 	wstring dataUnicode;
-
-	char* pHTML = 0, pRTF = 0;
-	wchar_t* pUnicode = 0;
 
 	//HTML
 	HANDLE hData = GetClipboardData(CF_HTML);
-	if (hData) {
-		pHTML = static_cast<char*>(GlobalLock(hData));
-		GlobalUnlock(hData);
-	}
+	const char* pHTML = hData ? static_cast<const char*>(GlobalLock(hData)) : NULL;
 	if (pHTML) {
-		dataHTML = pHTML;
-		dataHTML = convertUtil(dataHTML);
+		dataHTML = convertUtil(pHTML);
+		GlobalUnlock(hData);
 	}
 
 	//UNICODE
 	hData = GetClipboardData(CF_UNICODETEXT);
-	if (hData) {
-		pUnicode = static_cast<wchar_t*>(GlobalLock(hData));
+	const wchar_t* pUnicode = hData ? static_cast<const wchar_t*>(GlobalLock(hData)) : NULL;
+	if (pUnicode) {
+		dataUnicode = utf8ToWideString(convertUtil(wideStringToUtf8(pUnicode)));
 		GlobalUnlock(hData);
 	}
-	if (pUnicode) {
-		dataUnicode = pUnicode;
-		dataUnicode = utf8ToWideString(convertUtil(wideStringToUtf8(dataUnicode)));
+
+	//nothing to convert: keep what is there, such as a picture
+	const bool hasText = !dataHTML.empty() || !dataUnicode.empty();
+	if (hasText) {
+		EmptyClipboard();
+		if (!dataHTML.empty())
+			setClipboardFormat(CF_HTML, dataHTML.c_str(), dataHTML.size() + 1);
+		if (!dataUnicode.empty())
+			setClipboardFormat(CF_UNICODETEXT, dataUnicode.c_str(), (dataUnicode.size() + 1) * sizeof(wchar_t));
 	}
-
-	OpenClipboard(0);
-	EmptyClipboard();
-
-	HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, (int)(dataHTML.size() + 1) * sizeof(char));
-	memcpy(GlobalLock(hMem), dataHTML.c_str(), (int)(dataHTML.size() + 1) * sizeof(char));
-	GlobalUnlock(hMem);
-	SetClipboardData(CF_HTML, hMem);
-
-	hMem = GlobalAlloc(GMEM_MOVEABLE, (int)(dataUnicode.size() + 1) * sizeof(wchar_t));
-	memcpy(GlobalLock(hMem), dataUnicode.c_str(), (int)(dataUnicode.size() + 1) * sizeof(wchar_t));
-	GlobalUnlock(hMem);
-	SetClipboardData(CF_UNICODETEXT, hMem);
-
 	CloseClipboard();
-	return true;
+	return hasText;
 }
 
 DWORD OpenTypingHelper::getVersionNumber() {
@@ -297,33 +262,22 @@ wstring OpenTypingHelper::getVersionString() {
 	DWORD ver = getVersionNumber();
 	wsprintfW(versionBuffer, _T("%d.%d.%d"), ver & 0xFF, (ver>>8) & 0xFF, (ver >> 16) & 0xFF);
 	return wstring(versionBuffer);
-
-	// get the filename of the executable containing the version resource
-	TCHAR szFilename[MAX_PATH + 1] = { 0 };
-	if (GetModuleFileName(NULL, szFilename, MAX_PATH) == 0) { 
-		return _T("");
-	}
 }
 
 wstring OpenTypingHelper::getContentOfUrl(LPCTSTR url){
-	WCHAR path[MAX_PATH];
-	GetTempPath2(MAX_PATH, path);
-	wsprintf(path, TEXT("%s\\_OpenTyping.tempf"), path);
-	HRESULT res = URLDownloadToFile(NULL, url, path, 0, NULL);
+	WCHAR directory[MAX_PATH];
+	if (!GetTempPath(MAX_PATH, directory)) //GetTempPath2 is missing on older Windows, and the app would not start there
+		return L"";
+	const wstring path = wstring(directory) + L"_OpenTyping.tempf";
+	HRESULT res = URLDownloadToFile(NULL, url, path.c_str(), 0, NULL);
 	
 	if (res == S_OK) {
-		std::wifstream t(path);
+		std::wifstream t(path.c_str());
 		std::wstringstream buffer;
 		buffer << t.rdbuf();
 		t.close();
-		DeleteFile(path);
+		DeleteFile(path.c_str());
 		return buffer.str();
-	} else if (res == E_OUTOFMEMORY) {
-		
-	} else if (res == INET_E_DOWNLOAD_FAILURE) {
-		
-	} else {
-		
 	}
 	return L"";
 }

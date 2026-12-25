@@ -17,7 +17,8 @@ redistribute your new version, it MUST be open source.
 static vector<LPCTSTR> _inputType = {
 	_T("Telex"),
 	_T("VNI"),
-	_T("Simple Telex"),
+	_T("Simple Telex 1"),
+	_T("Simple Telex 2"),
 };
 
 static vector<LPCTSTR> _tableCode = {
@@ -51,7 +52,7 @@ void OpenTypingManager::freeEngine() {
 	OpenTypingFree();
 }
 
-bool OpenTypingManager::checkUpdate(string& newVersion) {
+UpdateStatus OpenTypingManager::checkUpdate(string& newVersion) {
 	wstring dataW = OpenTypingHelper::getContentOfUrl(L"https://raw.githubusercontent.com/fury-fish/OpenTyping/main/version.json");
 	string data = wideStringToUtf8(dataW);
 
@@ -63,6 +64,8 @@ bool OpenTypingManager::checkUpdate(string& newVersion) {
 	size_t posEnd = string::npos;
 
 	posBegin = data.find("latestWinVersion");
+	if (posBegin == string::npos)
+		return UpdateStatus::Failed;
 	posBegin = data.find(versionNameStr, posBegin);
 	posBegin += (sizeof(versionNameStr) - 1);
 	posBegin = data.find('\"', posBegin);
@@ -71,7 +74,7 @@ bool OpenTypingManager::checkUpdate(string& newVersion) {
 	posEnd = data.find('\"', posBegin);
 
 	if (posBegin == string::npos || posEnd == string::npos) {
-		return false;
+		return UpdateStatus::Failed;
 	}
 
 	newVersion = data.substr(posBegin, posEnd - posBegin);
@@ -83,7 +86,7 @@ bool OpenTypingManager::checkUpdate(string& newVersion) {
 	posEnd = data.find("}", posBegin);
 
 	if (posBegin == string::npos || posEnd == string::npos) {
-		return false;
+		return UpdateStatus::Failed;
 	}
 
 	auto shiftVersion = [](DWORD version) {
@@ -97,7 +100,7 @@ bool OpenTypingManager::checkUpdate(string& newVersion) {
 	DWORD currentVersionCode = OpenTypingHelper::getVersionNumber();
 	currentVersionCode = shiftVersion(currentVersionCode);
 
-	return newVersionCode > currentVersionCode;
+	return newVersionCode > currentVersionCode ? UpdateStatus::Available : UpdateStatus::UpToDate;
 }
 
 void OpenTypingManager::createDesktopShortcut() {

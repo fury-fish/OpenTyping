@@ -100,13 +100,15 @@ void MacroDialog::initDialog() {
 	memset(&LvCol, 0, sizeof(LvCol));
 	LvCol.mask = LVCF_FMT | LVCF_TEXT | LVCF_WIDTH | LVCF_SUBITEM;
 	LvCol.pszText = (LPWSTR)L"Macro Name";
-	LvCol.cx = 165;
-	
+	RECT nameRect, contentRect;
+	GetWindowRect(hMacroName, &nameRect);
+	GetWindowRect(hMacroContent, &contentRect);
+	LvCol.cx = contentRect.left - nameRect.left;
+
 	SendMessage(listMacro, LVM_SETEXTENDEDLISTVIEWSTYLE, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT); // Set style
 	SendMessage(listMacro, LVM_INSERTCOLUMN, 0, (LPARAM)&LvCol); //macro name column
 
 	LvCol.pszText = (LPWSTR)L"Macro Content";  
-	LvCol.cx = 695;
 	SendMessage(listMacro, LVM_INSERTCOLUMN, 1, (LPARAM)&LvCol); //macro content column
 
 	fillData();
@@ -120,6 +122,7 @@ void MacroDialog::fillData() {
 		insertItem((int)i, (LPTSTR)utf8ToWideString(macroText[macroText.size() - 1 - i]).c_str(),
 					(LPTSTR)utf8ToWideString(macroContent[macroText.size() - 1 - i]).c_str());
 	}
+	SendMessage(listMacro, LVM_SETCOLUMNWIDTH, 1, LVSCW_AUTOSIZE_USEHEADER); //the rest of the width
 }
 
 void MacroDialog::saveAndReload() {
@@ -202,7 +205,7 @@ void MacroDialog::onImportMacroButton() {
 	ofn.lStructSize = sizeof(ofn);
 	ofn.hwndOwner = hDlg;
 	ofn.lpstrFile = szFile;
-	ofn.nMaxFile = sizeof(szFile);
+	ofn.nMaxFile = MAX_PATH;
 	ofn.lpstrFilter = _T("Text file (*.txt)\0*.txt\0All (*.*)\0*.*\0");
 	ofn.nFilterIndex = 1;
 	ofn.lpstrFileTitle = NULL;
@@ -225,12 +228,12 @@ void MacroDialog::onImportMacroButton() {
 
 void MacroDialog::onExportMacrobutton() {
 	OPENFILENAME ofn;
-	TCHAR szFile[MAX_PATH] = { 'O', 'p', 'e', 'n', 'K', 'e', 'y', 'M', 'a', 'c', 'r', 'o' };
+	TCHAR szFile[MAX_PATH] = _T("OpenTypingMacro");
 	ZeroMemory(&ofn, sizeof(ofn));
 	ofn.lStructSize = sizeof(ofn);
 	ofn.hwndOwner = hDlg;
 	ofn.lpstrFile = szFile;
-	ofn.nMaxFile = sizeof(szFile);
+	ofn.nMaxFile = MAX_PATH;
 	ofn.lpstrFilter = _T("Text file (*.txt)\0*.txt\0");
 	ofn.lpstrFileTitle = (LPTSTR)_T("lpstrFile");
 	ofn.nFilterIndex = 1;

@@ -13,11 +13,15 @@ redistribute your new version, it MUST be open source.
 -----------------------------------------------------------*/
 #include "stdafx.h"
 #include "AppDelegate.h"
+#include "SwitchKey.h"
 #include "../../../engine/LanguageDetector.h"
 #include <cctype>
 
 #pragma comment(lib, "imm32")
 #define IMC_GETOPENSTATUS 0x0005
+#define IME_TIMEOUT 50 //milliseconds; Windows removes a hook that is too slow
+#define VK_UNASSIGNED 0xE8
+#define MAC_KEY_Z 0x06
 
 #define MASK_SHIFT				0x01
 #define MASK_CONTROL			0x02
@@ -68,6 +72,7 @@ static int _languageTemp = 0; //use for smart switch key
 static vector<Byte> savedSmartSwitchKeyData; ////use for smart switch key
 
 static bool _hasJustUsedHotKey = false;
+static KeyRecorder _keyRecorder = NULL;
 
 static INPUT backspaceEvent[2];
 static INPUT keyEvent[2];
@@ -82,15 +87,22 @@ void OpenTypingFree() {
 	UnhookWinEvent(hSystemEvent);
 }
 
+void setKeyRecorder(KeyRecorder recorder) {
+	_keyRecorder = recorder;
+}
+
 void OpenTypingInit() {
 	APP_GET_DATA(vLanguage, 1);
+	vLanguage &= 1; //older versions could save the code table along with it
 	APP_GET_DATA(vInputType, 0);
 	vFreeMark = 0;
 	APP_GET_DATA(vCodeTable, 0);
 	APP_GET_DATA(vCheckSpelling, 1);
 	APP_GET_DATA(vUseModernOrthography, 0);
 	APP_GET_DATA(vQuickTelex, 0);
-	APP_GET_DATA(vSwitchKeyStatus, 0x7A000206);
+	APP_GET_DATA(vSwitchKeyStatus, SwitchKey::DEFAULT_STATUS);
+	if (GET_SWITCH_KEY(vSwitchKeyStatus) == MAC_KEY_Z) //older versions had the macOS code of Z as default, which never worked here
+		vSwitchKeyStatus = SwitchKey::withKey(vSwitchKeyStatus, 'Z');
 	APP_GET_DATA(vRestoreIfWrongSpelling, 1);
 	APP_GET_DATA(vFixRecommendBrowser, 1);
 	APP_GET_DATA(vUseMacro, 1);
@@ -297,7 +309,7 @@ static void SendBackspace() {
 		SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
 		SendMessage(HWND_BROADCAST, WM_CHAR, VK_BACK, 0L);
 	}
-	if (IS_DOUBLE_CODE(vCodeTable)) { //VNI or Unicode Compound
+	if (IS_DOUBLE_CODE(vCodeTable) && !_syncKey.empty()) { //VNI or Unicode Compound
 		if (_syncKey.back() > 1) {
 			/*if (!(vCodeTable == 3 && containUnicodeCompoundApp(FRONT_APP))) {
 				SendInput(2, backspaceEvent, sizeof(INPUT));
@@ -430,6 +442,19 @@ bool checkHotKey(int hotKeyData, bool checkKeyCode = true) {
 			return false;
 	}
 	return true;
+}
+
+//The app does not see the key of the shortcut, but it must see one between Alt (or Win) going down and up, or it opens its menu (or the Start menu)
+static void maskModifierRelease() {
+	prepareKeyEvent(keyEvent[0], VK_UNASSIGNED, true);
+	prepareKeyEvent(keyEvent[1], VK_UNASSIGNED, false);
+	SendInput(2, keyEvent, sizeof(INPUT));
+}
+
+//English is the language or the layout, e.g. Vietnamese with a US keyboard
+static bool isEnglishKeyboard(HWND hWnd) {
+	const DWORD_PTR layout = (DWORD_PTR)GetKeyboardLayout(GetWindowThreadProcessId(hWnd, NULL));
+	return PRIMARYLANGID(LOWORD(layout)) == LANG_ENGLISH || PRIMARYLANGID(HIWORD(layout)) == LANG_ENGLISH;
 }
 
 void switchLanguage() {
@@ -565,14 +590,18 @@ static bool UnsetModifierMask(const Uint16& vkCode) {
 LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 	keyboardData = (KBDLLHOOKSTRUCT *)lParam;
 	//ignore my event
-	if (keyboardData->dwExtraInfo != 0) {
+	if (nCode < 0 || keyboardData->dwExtraInfo != 0) {
 		return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
+	}
+	if (_keyRecorder && _keyRecorder(keyboardData->vkCode, wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN)) {
+		return -1;
 	}
 	
 	//ignore if IME pad is open when typing Japanese/Chinese...
 	HWND hWnd = GetForegroundWindow();
 	HWND hIME = ImmGetDefaultIMEWnd(hWnd);
-	LRESULT isImeON = SendMessage(hIME, WM_IME_CONTROL, IMC_GETOPENSTATUS, 0);
+	DWORD_PTR isImeON = 0;
+	SendMessageTimeout(hIME, WM_IME_CONTROL, IMC_GETOPENSTATUS, 0, SMTO_ABORTIFHUNG, IME_TIMEOUT, &isImeON);
 	if (isImeON) {
 		if (wParam == WM_KEYDOWN)
 			requestNewSession(); //the engine doesn't see this key
@@ -596,13 +625,15 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 			_lastFlag = 0;
 		} else {
 			if (GET_SWITCH_KEY(vSwitchKeyStatus) == _keycode && checkHotKey(vSwitchKeyStatus, GET_SWITCH_KEY(vSwitchKeyStatus) != 0xFE)) {
+				maskModifierRelease();
 				switchLanguage();
 				_hasJustUsedHotKey = true;
 				_keycode = 0;
 				return -1;
 			}
 			if (GET_SWITCH_KEY(convertToolHotKey) == _keycode && checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)) {
-				AppDelegate::getInstance()->onQuickConvert();
+				maskModifierRelease();
+				SystemTrayHelper::postQuickConvert(); //too slow for a hook
 				_hasJustUsedHotKey = true;
 				_keycode = 0;
 				return -1;
@@ -621,7 +652,7 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 				_hasJustUsedHotKey = true;
 			}
 			if (checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)) {
-				AppDelegate::getInstance()->onQuickConvert();
+				SystemTrayHelper::postQuickConvert();
 				_hasJustUsedHotKey = true;
 			}
 			//tap right Ctrl: flip the last word between English and Vietnamese
@@ -659,9 +690,15 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 
 			if (pData->code == vReplaceMaro) { //handle macro in english mode
 				handleMacro();
-				return NULL;
+				return -1; //consume event, handleMacro has sent the key
 			}
 		}
+		return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
+	}
+
+	if (!vOtherLanguage && !isEnglishKeyboard(hWnd)) {
+		if (wParam == WM_KEYDOWN)
+			requestNewSession(); //the engine doesn't see this key
 		return CallNextHookEx(hKeyboardHook, nCode, wParam, lParam);
 	}
 
@@ -731,7 +768,7 @@ VOID CALLBACK winEventProcCallback(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, H
 		vTempOffEngine(false);
 		if (vUseSmartSwitchKey && (_languageTemp & 0x01) != vLanguage) {
 			if (_languageTemp != -1) {
-				vLanguage = _languageTemp;
+				vLanguage = _languageTemp & 0x01; //the rest is the code table
 				AppDelegate::getInstance()->onInputMethodChangedFromHotKey();
 			} else {
 				saveSmartSwitchKeyData();

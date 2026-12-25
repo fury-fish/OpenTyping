@@ -14,27 +14,32 @@ redistribute your new version, it MUST be open source.
 #pragma once
 #include "stdafx.h"
 #include "MainControlDialog.h"
-#include "AboutDialog.h"
 #include "ConvertToolDialog.h"
 #include "MacroDialog.h"
+#include "SettingsTheme.h"
 
 class BaseDialog;
 class AppDelegate {
 private:
 	HINSTANCE hInstance;
-	BaseDialog* mainDialog = NULL, *aboutDialog = NULL, *macroDialog = NULL, *convertDialog = NULL;
+	MainControlDialog* mainDialog = NULL;
+	BaseDialog *macroDialog = NULL, *convertDialog = NULL;
+	bool checkingUpdate = false;
 private:
 	bool isDialogMsg(MSG &msg) const;
-	void checkUpdate();
 public:
 	AppDelegate();
 	static AppDelegate* getInstance();
-	int run(HINSTANCE hInstance);
+	int run(HINSTANCE hInstance, const bool& isRestarting);
+	void checkUpdate(const bool& isSilent);
+	bool isCheckingUpdate() const { return checkingUpdate; }
 	void createMainDialog();
 	void closeDialog(BaseDialog* dialog);
 public: //event
 	void onInputMethodChangedFromHotKey();
 	void onDefaultConfig();
+	void onUpdateChecked(const UpdateStatus& status, const string& newVersion, const bool& isSilent);
+	void onRunAsAdminChanged();
 
 	void onToggleVietnamese();
 	void onToggleCheckSpelling();

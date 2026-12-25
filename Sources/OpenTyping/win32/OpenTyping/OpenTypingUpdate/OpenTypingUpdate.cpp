@@ -109,18 +109,18 @@ DWORD WINAPI UpdateThreadFunction(LPVOID lpParam) {
 	res = URLDownloadToFile(NULL, updateUrl, path, 0, NULL);
 
 	if (res == S_OK) {
-		//remove old file
-		DeleteFile(L"OpenTyping64.exe");
 		//extract zip file
 		WinExec("powershell.exe -NoP -NonI -Command \"Expand-Archive '.\\_OpenTypingUpdate.zip' '.\\_OpenTypingUpdate'\" ", SW_HIDE);
 		Sleep(5000);
-		MoveFile(L"_OpenTypingUpdate\\OpenTyping64.exe", L"OpenTyping64.exe");
+		//the old file goes only when the new one is there
+		const bool isUpdated = MoveFileEx(L"_OpenTypingUpdate\\OpenTyping64.exe", L"OpenTyping64.exe", MOVEFILE_REPLACE_EXISTING) != 0;
 		DeleteFile(path);
 		DeleteFile(L"_OpenTypingUpdate\\OpenTypingUpdate.exe");
 		DeleteFile(L"_OpenTypingUpdate\\OpenTyping64.exe");
 		DeleteFile(L"_OpenTypingUpdate\\OpenTyping32.exe");
 		RemoveDirectory(L".\\_OpenTypingUpdate");
-		MessageBox(hDlg, _T("Bạn đã cập nhật OpenTyping bản mới nhất thành công!"), _T("OpenTyping Update"), MB_OK);
+		MessageBox(hDlg, isUpdated ? _T("Bạn đã cập nhật OpenTyping bản mới nhất thành công!") : _T("Có lỗi trong quá trình cập nhật, vui lòng thử lại sau!"),
+			_T("OpenTyping Update"), MB_OK);
 		ExitProcess(0);
 	} else {
 		MessageBox(hDlg, _T("Có lỗi trong quá trình cập nhật, vui lòng thử lại sau!"), _T("OpenTyping Update"), MB_OK);

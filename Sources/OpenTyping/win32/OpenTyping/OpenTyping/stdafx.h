@@ -52,10 +52,11 @@ extern wchar_t _logBuffer[1024];
 #define LOG(...)  wsprintfW(_logBuffer, __VA_ARGS__); \
 					OutputDebugString(_logBuffer);
 
-#define APP_SET_DATA(KEY, VAL) KEY = VAL; OpenTypingHelper::setRegInt(_T(#KEY), KEY)
+#define APP_SET_DATA(KEY, VAL) do { KEY = VAL; OpenTypingHelper::setRegInt(_T(#KEY), KEY); } while (0)
 #define APP_GET_DATA(KEY, DEFAULT_VAL) KEY = OpenTypingHelper::getRegInt(_T(#KEY), DEFAULT_VAL)
 
 #define APP_CLASS _T("OpenTypingVietnameseInputMethod")
+#define RESTART_ARGUMENT _T("/restart") //wait for the instance that started this one
 
 extern void saveSmartSwitchKeyData();
 
@@ -86,4 +87,8 @@ extern int vRememberCode;
 extern int vOtherLanguage;
 extern int vTempOffOpenTyping;
 extern int vAutoDetectLanguage;
+
+//gets every key press instead of the engine; returns false for a key it leaves alone
+typedef bool (*KeyRecorder)(DWORD vkCode, bool isDown);
+extern void setKeyRecorder(KeyRecorder recorder); //NULL to stop
 extern int vFixChromiumBrowser;

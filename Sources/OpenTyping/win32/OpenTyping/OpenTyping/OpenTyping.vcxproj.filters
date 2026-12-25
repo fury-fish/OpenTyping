@@ -63,6 +63,12 @@
     <ClInclude Include="MainControlDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="SettingsTheme.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SwitchKey.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="OpenTypingManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -79,9 +85,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="SystemTrayHelper.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="AboutDialog.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ConvertToolDialog.h">
@@ -128,6 +131,9 @@
     <ClCompile Include="MainControlDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="SettingsTheme.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="OpenTypingManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -138,9 +144,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="SystemTrayHelper.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="AboutDialog.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ConvertToolDialog.cpp">
@@ -172,12 +175,6 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="OKButton.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="ExitButton.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="DefaultButton.ico">
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="StartConvert.ico">

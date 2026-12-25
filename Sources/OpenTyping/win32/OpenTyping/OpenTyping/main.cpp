@@ -21,17 +21,16 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 						_In_ int       nCmdShow)
 {
 	UNREFERENCED_PARAMETER(hPrevInstance);
-	UNREFERENCED_PARAMETER(lpCmdLine);
 	
 #if NDEBUG
 	//check the program is run as administrator mode
 	APP_GET_DATA(vRunAsAdmin, 0);
 	if (vRunAsAdmin && !IsUserAnAdmin()) {
-		//create admin process
-		ShellExecute(0, L"runas", OpenTypingHelper::getFullPath().c_str(), 0, 0, SW_SHOWNORMAL);
-		return 1;
+		//create admin process; when the user says no, go on without admin
+		if (OpenTypingHelper::restartAsAdmin())
+			return 1;
 	}
 #endif
 	AppDelegate app;
-	return app.run(hInstance);
+	return app.run(hInstance, wcsstr(lpCmdLine, RESTART_ARGUMENT) != NULL);
 }

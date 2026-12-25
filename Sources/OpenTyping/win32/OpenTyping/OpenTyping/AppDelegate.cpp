@@ -12,6 +12,9 @@ You can fork, modify, improve this program. If you
 redistribute your new version, it MUST be open source.
 -----------------------------------------------------------*/
 #include "AppDelegate.h"
+#include "SwitchKey.h"
+#include <Shlobj.h>
+#include <thread>
 
 static AppDelegate* _instance;
 
@@ -23,8 +26,7 @@ int vCodeTable = 0;
 int vCheckSpelling = 1;
 int vUseModernOrthography = 1;
 int vQuickTelex = 0;
-#define DEFAULT_SWITCH_STATUS 0x5A00025A //default option + z
-int vSwitchKeyStatus = DEFAULT_SWITCH_STATUS;
+int vSwitchKeyStatus = SwitchKey::DEFAULT_STATUS;
 int vRestoreIfWrongSpelling = 1;
 int vFixRecommendBrowser = 0;
 int vUseMacro = 1;
@@ -56,33 +58,57 @@ int vFixChromiumBrowser = 0; //new on version 2.0
 bool AppDelegate::isDialogMsg(MSG & msg) const {
 	return (mainDialog != NULL && IsDialogMessage(mainDialog->getHwnd(), &msg)) ||
 		(macroDialog != NULL && IsDialogMessage(macroDialog->getHwnd(), &msg)) || 
-		(convertDialog != NULL && IsDialogMessage(convertDialog->getHwnd(), &msg)) || 
-		(aboutDialog != NULL && IsDialogMessage(aboutDialog->getHwnd(), &msg));
+		(convertDialog != NULL && IsDialogMessage(convertDialog->getHwnd(), &msg));
 }
 
-void AppDelegate::checkUpdate() {
-	string newVersion;
-	if (OpenTypingManager::checkUpdate(newVersion)) {
-		WCHAR msg[256];
-		wsprintf(msg,
-			TEXT("OpenTyping Có phiên bản mới (%s), bạn có muốn cập nhật không?"),
-			utf8ToWideString(newVersion).c_str());
+void AppDelegate::checkUpdate(const bool& isSilent) {
+	if (checkingUpdate)
+		return;
+	checkingUpdate = true;
+	const HWND trayWindow = SystemTrayHelper::getWindow();
+	//this thread runs the keyboard hook: it must not wait for the network
+	std::thread([trayWindow, isSilent] {
+		string* newVersion = new string();
+		const UpdateStatus status = OpenTypingManager::checkUpdate(*newVersion);
+		if (!PostMessage(trayWindow, WM_UPDATE_CHECKED, MAKEWPARAM(status, isSilent), (LPARAM)newVersion))
+			delete newVersion;
+	}).detach();
+}
 
-		int msgboxID = MessageBox(
-			0,
-			msg,
-			_T("OpenTyping Update"),
+void AppDelegate::onUpdateChecked(const UpdateStatus& status, const string& newVersion, const bool& isSilent) {
+	checkingUpdate = false;
+	if (mainDialog)
+		mainDialog->fillData();
+	const HWND owner = mainDialog ? mainDialog->getHwnd() : NULL;
+
+	if (status == UpdateStatus::Available) {
+		const wstring message = L"OpenTyping có phiên bản mới (" + utf8ToWideString(newVersion) + L"), bạn có muốn cập nhật không?";
+		if (MessageBox(owner, message.c_str(), _T("OpenTyping Update"), MB_ICONEXCLAMATION | MB_YESNO) == IDYES) {
+			//Call OpenTypingUpdate, it replaces the files of its current directory
+			const wstring path = OpenTypingHelper::getFullPath();
+			const wstring directory = path.substr(0, path.find_last_of(L'\\'));
+			ShellExecute(0, L"", (directory + L"\\OpenTypingUpdate.exe").c_str(), 0, directory.c_str(), SW_SHOWNORMAL);
+			onOpenTypingExit();
+		}
+	} else if (!isSilent) {
+		MessageBox(owner, status == UpdateStatus::UpToDate ? _T("Bạn đang dùng phiên bản mới nhất!") : _T("Không kiểm tra được bản mới!"),
+			_T("OpenTyping Update"), MB_OK);
+	}
+}
+
+void AppDelegate::onRunAsAdminChanged() {
+	if (!vRunAsAdmin)
+		OpenTypingHelper::registerRunOnStartup(false); //remove the task that starts it as admin
+	OpenTypingHelper::registerRunOnStartup(vRunWithWindows);
+	if (vRunAsAdmin && !IsUserAnAdmin()) {
+		const int answer = MessageBox(
+			mainDialog ? mainDialog->getHwnd() : NULL,
+			_T("Bạn cần phải khởi động lại OpenTyping để kích hoạt chế độ Admin!\nBạn có muốn khởi động lại OpenTyping không?"),
+			_T("OpenTyping"),
 			MB_ICONEXCLAMATION | MB_YESNO
 		);
-		if (msgboxID == IDYES) {
-			//Call OpenTypingUpdate
-			WCHAR path[MAX_PATH];
-			GetCurrentDirectory(MAX_PATH, path);
-			wsprintf(path, TEXT("%s\\OpenTypingUpdate.exe"), path);
-			ShellExecute(0, L"", path, 0, 0, SW_SHOWNORMAL);
-			AppDelegate::getInstance()->onOpenTypingExit();
-		}
-
+		if (answer == IDYES && OpenTypingHelper::restartAsAdmin())
+			onOpenTypingExit();
 	}
 }
 
@@ -94,8 +120,11 @@ AppDelegate * AppDelegate::getInstance() {
 	return _instance;
 }
 
-int AppDelegate::run(HINSTANCE hInstance) {
+int AppDelegate::run(HINSTANCE hInstance, const bool& isRestarting) {
 	this->hInstance = hInstance;
+
+	for (int i = 0; isRestarting && i < 50 && FindWindow(APP_CLASS, NULL); ++i)
+		Sleep(100); //the instance that started this one is still closing
 
 	//check app has already run or not
 	HWND previousInstance = FindWindow(APP_CLASS, NULL);
@@ -109,6 +138,8 @@ int AppDelegate::run(HINSTANCE hInstance) {
 	//init OpenTyping Engine
 	OpenTypingManager::initEngine();
 
+	SettingsTheme::allowDarkMenus();
+
 	//create system tray
 	SystemTrayHelper::createSystemTrayIcon(hInstance);
 	SystemTrayHelper::updateData();
@@ -120,7 +151,7 @@ int AppDelegate::run(HINSTANCE hInstance) {
 
 	//check update
 	if (vCheckNewVersion)
-		checkUpdate();
+		checkUpdate(true);
 
 	MSG msg;
 	// Main message loop:
@@ -150,9 +181,6 @@ void AppDelegate::closeDialog(BaseDialog * dialog) {
 	if (mainDialog == dialog) {
 		delete mainDialog;
 		mainDialog = NULL;
-	} else if (aboutDialog == dialog) {
-		delete aboutDialog;
-		aboutDialog = NULL;
 	} else if (macroDialog == dialog) {
 		delete macroDialog;
 		macroDialog = NULL;
@@ -178,27 +206,33 @@ void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vCheckSpelling, 1);
 	APP_SET_DATA(vUseModernOrthography, 0);
 	APP_SET_DATA(vQuickTelex, 0);
-	APP_SET_DATA(vSwitchKeyStatus, DEFAULT_SWITCH_STATUS);
+	APP_SET_DATA(vSwitchKeyStatus, SwitchKey::DEFAULT_STATUS);
 	APP_SET_DATA(vRestoreIfWrongSpelling, 1);
 	APP_SET_DATA(vFixRecommendBrowser, 1);
-	APP_SET_DATA(vUseMacro, 0);
+	APP_SET_DATA(vUseMacro, 1);
 	APP_SET_DATA(vUseMacroInEnglishMode, 0);
+	APP_SET_DATA(vAutoCapsMacro, 0);
 	APP_SET_DATA(vSendKeyStepByStep, 1);
 	APP_SET_DATA(vUseSmartSwitchKey, 1);
 	APP_SET_DATA(vUpperCaseFirstChar, 0);
 	APP_SET_DATA(vAllowConsonantZFWJ, 0);
 	APP_SET_DATA(vTempOffSpelling, 0);
+	APP_SET_DATA(vQuickStartConsonant, 0);
+	APP_SET_DATA(vQuickEndConsonant, 0);
 
 	APP_SET_DATA(vUseGrayIcon, 0);
 	APP_SET_DATA(vShowOnStartUp, 1);
 	APP_SET_DATA(vRunWithWindows, 1);
 
-	APP_SET_DATA(vSupportMetroApp, 1);
+	APP_SET_DATA(vSupportMetroApp, 0);
 	APP_SET_DATA(vRememberCode, 1);
 	APP_SET_DATA(vOtherLanguage, 1);
 	APP_SET_DATA(vTempOffOpenTyping, 0);
 	APP_SET_DATA(vAutoDetectLanguage, 0);
 	APP_SET_DATA(vFixChromiumBrowser, 0);
+	vSetCheckSpelling();
+	onTableCodeChange();
+	OpenTypingHelper::registerRunOnStartup(vRunWithWindows);
 
 	if (mainDialog) {
 		mainDialog->fillData();
@@ -279,6 +313,7 @@ void AppDelegate::onInputType(const int & type) {
 
 void AppDelegate::onTableCode(const int & code) {
 	APP_SET_DATA(vCodeTable, code);
+	onTableCodeChange(); //macros are kept in the current code table
 	if (mainDialog) {
 		mainDialog->fillData();
 	}
@@ -293,12 +328,8 @@ void AppDelegate::onControlPanel() {
 }
 
 void AppDelegate::onOpenTypingAbout() {
-	if (aboutDialog == NULL) {
-		aboutDialog = new AboutDialog(hInstance, IDD_ABOUTBOX);
-		aboutDialog->show();
-	} else {
-		aboutDialog->bringOnTop();
-	}
+	createMainDialog();
+	mainDialog->showAbout();
 }
 
 void AppDelegate::onOpenTypingExit() {

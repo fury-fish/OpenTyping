@@ -14,6 +14,8 @@ redistribute your new version, it MUST be open source.
 #pragma once
 #include "stdafx.h"
 
+enum class UpdateStatus { Failed, UpToDate, Available };
+
 class OpenTypingManager {
 public:
 	static unsigned short _lastKeyCode;
@@ -23,7 +25,7 @@ public:
 	static void initEngine();
 	static void freeEngine();
 
-	static bool checkUpdate(string& newVersion);
+	static UpdateStatus checkUpdate(string& newVersion);
 
 	static void createDesktopShortcut();
 };
