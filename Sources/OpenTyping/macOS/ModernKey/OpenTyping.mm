@@ -700,7 +700,8 @@ extern "C" {
                     _hasJustUsedHotKey = true;
                     return NULL;
                 }
-                if (GET_SWITCH_KEY(convertToolHotKey) == _keycode && checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)){
+                //a key alone would swallow that letter everywhere
+                if (GET_SWITCH_KEY(convertToolHotKey) == _keycode && HAS_MODIFIER(convertToolHotKey) && checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)){
                     [appDelegate onQuickConvert];
                     _lastFlag = 0;
                     _hasJustUsedHotKey = true;

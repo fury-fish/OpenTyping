@@ -630,7 +630,8 @@ LRESULT CALLBACK keyboardHookProcess(int nCode, WPARAM wParam, LPARAM lParam) {
 				_keycode = 0;
 				return -1;
 			}
-			if (GET_SWITCH_KEY(convertToolHotKey) == _keycode && checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)) {
+			//a key alone would swallow that letter everywhere
+			if (GET_SWITCH_KEY(convertToolHotKey) == _keycode && HAS_MODIFIER(convertToolHotKey) && checkHotKey(convertToolHotKey, GET_SWITCH_KEY(convertToolHotKey) != 0xFE)) {
 				maskModifierRelease();
 				SystemTrayHelper::postQuickConvert(); //too slow for a hook
 				_hasJustUsedHotKey = true;

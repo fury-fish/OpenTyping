@@ -3,6 +3,7 @@
 ## 2.1.1 (25/12/2026)
 - Biểu tượng trạng thái mới trên thanh menu macOS và khay hệ thống Windows: V là tiếng Việt, E là tiếng Anh.
 - Công cụ chuyển mã gọn hơn, nút bấm chỉ còn chữ.
+- Sửa lỗi lỡ gõ một chữ vào ô phím tắt của công cụ chuyển mã làm chữ đó không gõ được ở mọi nơi.
 - Gọn lại phần Giới thiệu.
 
 ## 2.1.0 (25/12/2026)
