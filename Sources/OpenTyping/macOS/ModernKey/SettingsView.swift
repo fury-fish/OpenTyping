@@ -269,7 +269,7 @@ private struct AboutPane: View {
                 Link("GitHub", destination: URL(string: "https://github.com/fury-fish/OpenTyping")!)
             }
         } footer: {
-            Link("© 2019 Mai Vũ Tuyên (OpenKey) · GPL v3", destination: URL(string: "https://github.com/tuyenvm/OpenKey")!)
+            Link("© 2019 Mai Vũ Tuyên · GPL v3", destination: URL(string: "https://github.com/fury-fish/OpenTyping/blob/main/LICENSE")!)
                 .buttonStyle(.plain)
                 .font(.footnote)
                 .foregroundStyle(.secondary)

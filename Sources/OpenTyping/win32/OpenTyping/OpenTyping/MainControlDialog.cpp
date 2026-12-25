@@ -4,7 +4,6 @@ OpenTyping - The Cross platform Open source Vietnamese Keyboard application.
 Copyright (C) 2019 Mai Vu Tuyen
 Contact: maivutuyen.91@gmail.com
 Github: https://github.com/fury-fish/OpenTyping
-Fanpage: https://www.facebook.com/OpenKeyVN
 
 This file is belong to the OpenTyping project, Win32 version
 which is released under GPL license.
@@ -29,7 +28,7 @@ redistribute your new version, it MUST be open source.
 
 enum ControlId {
 	ID_SIDEBAR = 2000, ID_VIETNAMESE, ID_ENGLISH, ID_INPUT_TYPE, ID_CODE_TABLE, ID_SWITCH_KEY, ID_SWITCH_KEY_HELP, ID_BEEP,
-	ID_MACRO_TABLE, ID_RESET, ID_CHECK_UPDATE, ID_SOURCE_CODE, ID_ORIGINAL_AUTHOR, ID_ABOUT_ICON, ID_STATIC,
+	ID_MACRO_TABLE, ID_RESET, ID_CHECK_UPDATE, ID_SOURCE_CODE, ID_LICENSE, ID_ABOUT_ICON, ID_STATIC,
 	ID_FIRST_OPTION = 2100
 };
 
@@ -267,7 +266,7 @@ void MainControlDialog::buildAboutPane() {
 	addLabeled(Look::PushButton, ID_CHECK_UPDATE, _T("Phiên bản mới"), NULL, _T("Kiểm tra…"), 130);
 	addLabeled(Look::Link, ID_SOURCE_CODE, _T("Mã nguồn"), NULL, _T("GitHub"), 60);
 	endCard();
-	addControl(Look::Link, ID_ORIGINAL_AUTHOR, _T("© 2019 Mai Vũ Tuyên (OpenKey) · GPL v3"),
+	addControl(Look::Link, ID_LICENSE, _T("© 2019 Mai Vũ Tuyên · GPL v3"),
 		{ left + scale(90), cursorY + scale(10), right - scale(90), cursorY + scale(34) }, WS_TABSTOP);
 	pane = PANE_TYPING;
 }
@@ -320,7 +319,7 @@ HWND MainControlDialog::addControl(const Look& look, const int& id, LPCTSTR text
 	const HWND hWnd = CreateWindow(isStatic ? _T("STATIC") : _T("BUTTON"), text, allStyles, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
 		hDlg, (HMENU)(INT_PTR)id, hInstance, NULL);
 	const HFONT font = look == Look::Title ? titleFont : look == Look::Heading ? headingFont
-		: look == Look::SecondaryLabel || id == ID_ORIGINAL_AUTHOR ? smallFont : textFont;
+		: look == Look::SecondaryLabel || id == ID_LICENSE ? smallFont : textFont;
 	SendMessage(hWnd, WM_SETFONT, (WPARAM)font, FALSE);
 	controls.push_back({ hWnd, pane, look, isOnCard, option });
 	return hWnd;
@@ -665,8 +664,8 @@ void MainControlDialog::onCommand(const int& id, const int& code, const HWND& hW
 	case ID_SOURCE_CODE:
 		open(_T("https://github.com/fury-fish/OpenTyping"));
 		return;
-	case ID_ORIGINAL_AUTHOR:
-		open(_T("https://github.com/tuyenvm/OpenKey"));
+	case ID_LICENSE:
+		open(_T("https://github.com/fury-fish/OpenTyping/blob/main/LICENSE"));
 		return;
 	}
 	const Control* control = find(hWnd);

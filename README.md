@@ -23,7 +23,7 @@ Tải bản mới nhất ở mục [Releases](https://github.com/fury-fish/OpenT
 **Windows**
 - Tải file `OpenTyping…-Windows.zip` rồi xem [hướng dẫn cho Windows](Sources/OpenTyping/win32/README.md#cài-đặt).
 
-**Lưu ý:** hãy tắt các bộ gõ khác (kể cả OpenKey) khi dùng OpenTyping. Hai bộ gõ chạy cùng lúc sẽ làm sai chữ.
+**Lưu ý:** hãy tắt các bộ gõ khác khi dùng OpenTyping. Hai bộ gõ chạy cùng lúc sẽ làm sai chữ.
 
 ## Kiểu gõ và bảng mã
 - **Kiểu gõ:** Telex, VNI, Simple Telex 1, Simple Telex 2.
@@ -62,7 +62,7 @@ Các mục dưới đây xếp theo đúng thứ tự trong cửa sổ cài đ�
 **Công cụ chuyển mã** (mở từ menu): chuyển văn bản cũ viết bằng VNI, TCVN3… sang Unicode và ngược lại, có thể đặt phím tắt để chuyển nhanh nội dung trong Clipboard.
 
 ## Phát triển
-- `main` là nhánh chính để build và chạy. `master` giữ nguyên theo OpenKey gốc để lấy cập nhật.
+- `main` là nhánh chính để build và chạy. `master` giữ nguyên theo bản gốc để lấy cập nhật.
 - `Sources/OpenTyping/engine` là lõi gõ dùng chung, `macOS` và `win32` là phần riêng của từng hệ điều hành. [Bản Linux](Sources/OpenTyping/linux/README.md) chưa có.
 
 Chạy test (trên macOS, cần Xcode):
@@ -72,10 +72,10 @@ sh Sources/OpenTyping/macOS/tests/run.sh
 sh Sources/OpenTyping/win32/tests/run.sh
 ```
 
-[Lịch sử thay đổi của OpenKey](CHANGELOG.md)
+[Lịch sử thay đổi](CHANGELOG.md)
 
 ## Giấy phép
-OpenTyping phát hành dưới giấy phép [GPL v3](LICENSE). Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và ghi rõ bản gốc là OpenKey.
+OpenTyping phát hành dưới giấy phép [GPL v3](LICENSE). Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và giữ thông báo bản quyền.
 
 Dữ liệu tần suất từ Anh/Việt: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, CC-BY-SA 4.0.
 

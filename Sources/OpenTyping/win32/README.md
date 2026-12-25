@@ -33,4 +33,4 @@ sh Sources/OpenTyping/win32/tests/run.sh
 ```
 
 ## Giấy phép
-Phát hành dưới giấy phép [GPL v3](../../../LICENSE). Bản gốc: [OpenKey](https://github.com/tuyenvm/OpenKey) © 2019 Mai Vũ Tuyên. Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và ghi rõ bản gốc là OpenKey.
+Phát hành dưới giấy phép [GPL v3](../../../LICENSE). Ghi công xem ở cuối [README chính](../../../README.md).
