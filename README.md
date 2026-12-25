@@ -1,8 +1,6 @@
 # OpenTyping
 Bộ gõ tiếng Việt nguồn mở, miễn phí cho macOS và Windows.
 
-OpenTyping là bản sửa đổi (từ tháng 12/2026) của [OpenKey](https://github.com/tuyenvm/OpenKey) do Mai Vũ Tuyên phát triển.
-
 ![Cửa sổ cài đặt trên macOS](docs/images/macos-settings.png)
 
 - Dùng kỹ thuật `Backspace` nên không có gạch chân dưới chữ đang gõ.
@@ -77,8 +75,8 @@ sh Sources/OpenTyping/win32/tests/run.sh
 [Lịch sử thay đổi của OpenKey](CHANGELOG.md)
 
 ## Giấy phép
-OpenTyping phát hành dưới giấy phép [GPL v3](LICENSE). Bạn có thể tải mã nguồn về build và sửa theo ý mình. Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và ghi rõ bản gốc là OpenKey.
+OpenTyping phát hành dưới giấy phép [GPL v3](LICENSE). Nếu phân phối lại bản sửa đổi, bạn phải công khai mã nguồn và ghi rõ bản gốc là OpenKey.
 
-## Ghi công
-- Bản gốc: [OpenKey](https://github.com/tuyenvm/OpenKey) © 2019 Mai Vũ Tuyên. Bạn có thể [ủng hộ tác giả OpenKey](https://tuyenvm.github.io/donate.html).
-- Dữ liệu tần suất từ Anh/Việt: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, giấy phép CC-BY-SA 4.0.
+Dữ liệu tần suất từ Anh/Việt: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) của Hermit Dave, CC-BY-SA 4.0.
+
+<sub>Bản sửa đổi (từ 12/2026) của [OpenKey](https://github.com/tuyenvm/OpenKey) © 2019 Mai Vũ Tuyên.</sub>
