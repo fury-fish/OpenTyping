@@ -1,6 +1,8 @@
 # OpenTyping cho Windows
 Bản Windows của [OpenTyping](../../../README.md), dùng chung lõi gõ và cùng bố cục cài đặt với bản macOS. Kiểu gõ, bảng mã và các tính năng chung xem ở [README chính](../../../README.md#tính-năng).
 
+![Cửa sổ cài đặt trên Windows](../../../docs/images/windows-settings.png)
+
 ## Cài đặt
 1. Tải file `OpenTyping…-Windows.zip` ở mục [Releases](https://github.com/fury-fish/OpenTyping/releases/latest) rồi giải nén vào nơi bất kỳ.
 2. Chạy `OpenTyping64.exe` (máy 64-bit) hoặc `OpenTyping32.exe` (máy 32-bit). Giữ `OpenTypingUpdate.exe` cùng thư mục để cập nhật được.
