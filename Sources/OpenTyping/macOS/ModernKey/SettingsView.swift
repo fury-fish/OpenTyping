@@ -268,9 +268,12 @@ private struct AboutPane: View {
             LabeledContent("Mã nguồn") {
                 Link("GitHub", destination: URL(string: "https://github.com/fury-fish/OpenTyping")!)
             }
-            LabeledContent("Dựa trên OpenKey") {
-                Link("Mai Vũ Tuyên © 2019", destination: URL(string: "https://github.com/tuyenvm/OpenKey")!)
-            }
+        } footer: {
+            Link("© 2019 Mai Vũ Tuyên (OpenKey) · GPL v3", destination: URL(string: "https://github.com/tuyenvm/OpenKey")!)
+                .buttonStyle(.plain)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
         }
     }
 }
