@@ -174,12 +174,6 @@
     <Image Include="StatusEng10.ico">
       <Filter>Resource Files</Filter>
     </Image>
-    <Image Include="OKButton.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="StartConvert.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="DeclareDPIAware.manifest" />

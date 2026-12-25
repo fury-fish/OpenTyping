@@ -42,10 +42,6 @@ IDI_ICON_STATUS_VIET_10 ICON                    "StatusViet10.ico"
 
 IDI_ICON_STATUS_ENG_10  ICON                    "StatusEng10.ico"
 
-IDI_ICON_OK_BUTTON      ICON                    "OKButton.ico"
-
-IDI_ICON_START_CONVERT  ICON                    "StartConvert.ico"
-
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -204,8 +200,8 @@ END
 //
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 2,1,0,0
- PRODUCTVERSION 2,1,0,0
+ FILEVERSION 2,1,1,0
+ PRODUCTVERSION 2,1,1,0
  FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
  FILEFLAGS 0x1L
@@ -222,12 +218,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "The OpenTyping Project"
             VALUE "FileDescription", "OpenTyping - Bộ gõ Tiếng Việt nguồn mở"
-            VALUE "FileVersion", "2.1.0.0"
+            VALUE "FileVersion", "2.1.1.0"
             VALUE "InternalName", "OpenTyping.exe"
             VALUE "LegalCopyright", "Copyright (C) 2019 - Mai Vũ Tuyên"
             VALUE "OriginalFilename", "OpenTyping.exe"
             VALUE "ProductName", "OpenTyping"
-            VALUE "ProductVersion", "2.1.0.0"
+            VALUE "ProductVersion", "2.1.1.0"
         END
     END
     BLOCK "VarFileInfo"

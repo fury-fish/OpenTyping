@@ -18,10 +18,8 @@
 #define IDI_ICON_STATUS_ENG             135
 #define IDI_ICON_STATUS_VIET_10         136
 #define IDI_ICON_STATUS_ENG_10          137
-#define IDI_ICON_OK_BUTTON              138
 #define IDD_DIALOG_MACRO                141
 #define IDD_DIALOG_CONVERT_TOOL         142
-#define IDI_ICON_START_CONVERT          143
 #define IDC_CHECK_SWITCH_KEY_CTRL       1001
 #define IDC_CHECK_AUTO_CAPS             1001
 #define IDC_CHECK_SWITCH_KEY_ALT        1003

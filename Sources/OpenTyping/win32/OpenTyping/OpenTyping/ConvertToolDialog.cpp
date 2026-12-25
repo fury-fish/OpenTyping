@@ -94,8 +94,6 @@ void ConvertToolDialog::initDialog() {
 
 	checkKey = GetDlgItem(hDlg, IDC_SWITCH_KEY_KEY);
 
-	SendDlgItemMessage(hDlg, IDOK, BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadIcon(hInstance, MAKEINTRESOURCEW(IDI_ICON_OK_BUTTON)));
-	SendDlgItemMessage(hDlg, IDC_BUTTON_CONVERT_BUTTON, BM_SETIMAGE, IMAGE_ICON, (LPARAM)LoadIcon(hInstance, MAKEINTRESOURCEW(IDI_ICON_START_CONVERT)));
 
 	fillData();
 }

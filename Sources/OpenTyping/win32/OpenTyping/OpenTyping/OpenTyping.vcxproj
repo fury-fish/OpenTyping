@@ -210,8 +210,6 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="icon.ico" />
-    <Image Include="OKButton.ico" />
-    <Image Include="StartConvert.ico" />
     <Image Include="StatusEng.ico" />
     <Image Include="StatusEng10.ico" />
     <Image Include="StatusViet.ico" />
